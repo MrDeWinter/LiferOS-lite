@@ -1,0 +1,81 @@
+# LiferOS's website on Netlify: the web edition (src/lib/edition.ts), deployed from this computer with
+# `npm run web:deploy` (docs/going-live.md). Its only settings are Netlify environment variables:
+# VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (the publishable key, never the secret one) and, once the desktop app is
+# released, VITE_LIFEROS_RELEASES (owner/repository on GitHub).
+
+[build]
+  # Builds the web edition, then checks it for keys and secrets (scripts/web-check.mjs).
+  command = "npm run build:web"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Mail, Mailjet, Social and the job search, each at the same address as in the desktop app (their `config.path`).
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# No catch-all to index.html: LiferOS's pages live after the # (#crm/…, #download), and an address the site doesn't
+# have (a desktop-only /api/liferos/… one) must answer 404, which is how LiferOS knows a part is the desktop app's.
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+
+# Built files have their content's hash in their names, so they can be kept for good; the page itself never is.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# LiferCompanion for Android, kept beside the website by `npm run web:deploy` (from the newest desktop release's build):
+# the Download page and phones with no computer find the newest one in lifercompanion.json.
+[[headers]]
+  for = "/download/LiferCompanion.apk"
+  [headers.values]
+    Content-Type = "application/vnd.android.package-archive"
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/download/lifercompanion.json"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# LiferCompanion's own LiferOS (src/companionMain.tsx), opened by the phone with the computer off.
+[[headers]]
+  for = "/companion.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Worlds published from LiferOS (src/worldSiteMain.tsx): <website>/w/<address> is world.html, which anyone with the
+# address may open (it reads only what the author published, through world_site_open). Unlisted: never indexed.
+[[redirects]]
+  from = "/w/*"
+  to = "/world.html"
+  status = 200
+
+[[headers]]
+  for = "/w/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+    X-Robots-Tag = "noindex, nofollow"
+
+[[headers]]
+  for = "/world.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+    X-Robots-Tag = "noindex, nofollow"

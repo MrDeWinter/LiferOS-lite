@@ -1,0 +1,1399 @@
+/*
+ * The Workspace's office parts: the menu bar and its menus, the formatting bar, comments in the margin, the
+ * spreadsheet's range, toolbar and status bar, and the dialogs for files, Google Docs and page setup.
+ * Everything uses the design tokens in index.css, so the light and dark looks both follow.
+ */
+
+/* ---- The page's top rows ----------------------------------------------------------------------------------------- */
+
+.workspace-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.65rem;
+}
+
+.workspace-saved {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+}
+
+.workspace-saved-words {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.workspace-saved-words:hover {
+  color: var(--text-secondary);
+}
+
+.workspace-menubar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.workspace-menubar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.workspace-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.6875rem;
+  color: var(--text-faint);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  padding: 0.2rem 0.45rem;
+  cursor: pointer;
+}
+.workspace-mode:hover,
+.workspace-mode[data-popup-open] {
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+/* ---- Menu bar ---------------------------------------------------------------------------------------------------- */
+
+.office-menubar {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.office-menubar-title {
+  font-size: 0.8125rem;
+  padding: 0.28rem 0.6rem;
+  border-radius: var(--radius-xs);
+  background: none;
+  border: 0;
+  color: var(--text-secondary);
+  cursor: default;
+  user-select: none;
+}
+.office-menubar-title:hover,
+.office-menubar-title[data-popup-open],
+.office-menubar-title:focus-visible {
+  background: color-mix(in srgb, var(--text-main) 8%, transparent);
+  color: var(--text-main);
+  outline: none;
+}
+
+.office-menubar-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  background: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  padding: 0.18rem 0.6rem;
+  cursor: pointer;
+}
+.office-menubar-search:hover {
+  color: var(--text-secondary);
+  border-color: var(--border-medium);
+}
+
+.office-menu {
+  min-width: 15rem;
+}
+
+.office-menu-item {
+  gap: 0.55rem;
+  padding-right: 0.5rem;
+}
+
+.office-menu-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.office-menu-label {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.office-menu-shortcut {
+  margin-left: 1.5rem;
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  font-size: 0.6875rem;
+  color: var(--text-faint);
+}
+
+.office-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+.office-kbd {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 0.05rem 0.35rem;
+  white-space: nowrap;
+}
+
+/* Search the menus, Keyboard shortcuts */
+.office-search-box {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.6rem;
+  background: var(--bg-input);
+  color: var(--text-faint);
+}
+.office-search-box:focus-within {
+  border-color: var(--border-active);
+}
+.office-search-box input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--text-main);
+  font-size: 0.875rem;
+}
+
+.office-search-results {
+  display: flex;
+  flex-direction: column;
+  max-height: 50vh;
+  overflow-y: auto;
+  gap: 1px;
+}
+
+.office-search-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: left;
+  padding: 0.45rem 0.55rem;
+  border-radius: var(--radius-xs);
+  border: 0;
+  background: none;
+  color: var(--text-main);
+  cursor: pointer;
+  font-size: 0.8125rem;
+}
+.office-search-row[data-active] {
+  background: color-mix(in srgb, var(--accent-primary) 16%, transparent);
+}
+
+.office-search-label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.office-search-path {
+  font-size: 0.6875rem;
+  color: var(--text-faint);
+}
+
+.office-search-empty {
+  font-size: 0.8125rem;
+  color: var(--text-faint);
+  padding: 0.75rem 0.25rem;
+}
+
+.office-shortcuts-dialog {
+  max-width: min(40rem, calc(100% - 2rem)) !important;
+}
+
+.office-shortcuts {
+  max-height: 60vh;
+  overflow-y: auto;
+  columns: 2 16rem;
+  column-gap: 1.5rem;
+}
+.office-shortcuts section {
+  break-inside: avoid;
+  margin-bottom: 0.9rem;
+}
+
+.office-shortcuts-group {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-faint);
+  margin: 0 0 0.35rem;
+}
+
+.office-shortcut-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.8125rem;
+  padding: 0.18rem 0;
+  color: var(--text-secondary);
+}
+
+/* ---- Formatting bar ---------------------------------------------------------------------------------------------- */
+
+.doc-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex-wrap: wrap;
+  padding: 0.25rem 0.4rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+}
+
+.doc-tool {
+  padding: 0.3rem 0.35rem !important;
+  min-width: 26px;
+  justify-content: center;
+  color: var(--text-secondary);
+}
+.doc-tool[data-on] {
+  background: color-mix(in srgb, var(--accent-primary) 18%, transparent);
+  color: var(--text-main);
+}
+.doc-tool:disabled {
+  opacity: 0.4;
+}
+
+.doc-tool-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--border-subtle);
+  margin: 0 0.25rem;
+}
+
+.doc-tool-select {
+  font-size: 0.75rem;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 0;
+  border-radius: var(--radius-xs);
+  padding: 0.25rem 0.35rem;
+  cursor: pointer;
+}
+.doc-tool-select:hover {
+  background: color-mix(in srgb, var(--text-main) 7%, transparent);
+}
+.doc-tool-select option {
+  background: var(--bg-elevated);
+  color: var(--text-main);
+}
+
+.doc-tool-size {
+  width: 2.3rem;
+  text-align: center;
+  font-size: 0.75rem;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  color: var(--text-main);
+  padding: 0.15rem 0;
+}
+
+.doc-tool-colour {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.doc-tool-colour-bar {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  margin-top: 1px;
+  box-shadow: inset 0 0 0 1px var(--border-medium);
+}
+
+.doc-colours {
+  padding: 0.5rem !important;
+  gap: 0.45rem !important;
+}
+
+.doc-colour-none {
+  font-size: 0.75rem;
+  text-align: left;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  padding: 0.2rem 0.25rem;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+}
+.doc-colour-none:hover {
+  background: color-mix(in srgb, var(--text-main) 8%, transparent);
+}
+
+.doc-colour-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 22px);
+  gap: 5px;
+}
+
+.doc-colour {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+.doc-colour[data-on],
+.doc-colour:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* ---- The page and its margin ------------------------------------------------------------------------------------- */
+
+.workspace-body {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+}
+
+.workspace-empty {
+  max-width: 900px;
+  flex: 1;
+  font-size: 0.875rem;
+  color: var(--text-faint);
+  padding: 2.5rem 1rem;
+  border: 1px dashed var(--border-medium);
+  border-radius: var(--radius-sm);
+  text-align: center;
+}
+
+.workspace-pane {
+  max-width: 900px;
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+/* Sheets and decks use the room the margin would take. */
+.workspace-pane[data-kind='sheet'],
+.workspace-pane[data-kind='slides'] {
+  max-width: none;
+}
+
+.doc-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 1.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 1rem;
+}
+
+.doc-google-link {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  padding: 0.1rem 0.5rem;
+}
+.doc-google-link:hover {
+  color: var(--text-main);
+  border-color: var(--border-medium);
+}
+
+.workspace-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 900px;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  background: color-mix(in srgb, var(--accent-blue) 10%, var(--bg-card));
+  border: 1px solid color-mix(in srgb, var(--accent-blue) 28%, transparent);
+  border-radius: var(--radius-sm);
+  padding: 0.45rem 0.6rem;
+  margin-bottom: 0.75rem;
+}
+.workspace-notice span {
+  flex: 1;
+}
+.workspace-notice[data-tone='error'] {
+  background: color-mix(in srgb, var(--accent-rose) 10%, var(--bg-card));
+  border-color: color-mix(in srgb, var(--accent-rose) 32%, transparent);
+}
+
+.workspace-find {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.65rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+  max-width: 900px;
+}
+.workspace-find .office-input {
+  width: 170px;
+}
+.workspace-find-count {
+  font-size: 0.6875rem;
+  color: var(--text-faint);
+  min-width: 4.5rem;
+}
+.workspace-find-btn {
+  font-size: 0.75rem !important;
+  padding: 0.25rem 0.45rem !important;
+}
+.workspace-find-case,
+.sheet-find-case {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.workspace-side {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.workspace-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.workspace-rail .btn-modern-ghost {
+  padding: 0.4rem;
+  position: relative;
+}
+.workspace-rail .btn-modern-ghost[data-on] {
+  background: color-mix(in srgb, var(--accent-primary) 18%, transparent);
+}
+
+.workspace-rail-count {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: var(--accent-amber);
+  color: #1d1d1f;
+  font-size: 0.5625rem;
+  font-weight: 700;
+  line-height: 15px;
+  text-align: center;
+}
+
+.workspace-panel {
+  width: 280px;
+  flex-shrink: 0;
+  padding: 0.75rem;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.workspace-panel-title {
+  font-size: 0.6875rem;
+  color: var(--text-faint);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.6rem;
+}
+
+.workspace-panel-empty {
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  text-align: center;
+  padding: 1rem 0;
+}
+
+.workspace-wing:fullscreen {
+  background: var(--bg-app);
+  overflow: auto;
+  padding: 1.25rem 2rem;
+}
+
+/* A page break: a dashed line on screen, a new page when printed. */
+.doc-page-break {
+  position: relative;
+  height: 1.5rem;
+  margin: 1.25rem 0;
+  border-top: 1px dashed var(--border-medium);
+}
+.doc-page-break::after {
+  content: 'Page break';
+  position: absolute;
+  top: -0.55rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 0.5rem;
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  background: var(--bg-app);
+}
+.doc-page-break.ProseMirror-selectednode {
+  border-top-color: var(--accent-primary);
+}
+
+/* ---- Comments in the margin -------------------------------------------------------------------------------------- */
+
+.cm-margin {
+  position: relative;
+  width: 272px;
+  flex-shrink: 0;
+  /* Level with the words: the margin starts where the page does. */
+  align-self: stretch;
+}
+
+.cm-thread {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding: 0.55rem 0.65rem;
+  border-radius: var(--radius-md, 10px);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: top 0.24s var(--ease-out, ease), box-shadow 0.18s ease, border-color 0.18s ease;
+  outline: none;
+}
+.cm-thread:hover {
+  border-color: var(--border-medium);
+}
+.cm-thread[data-active] {
+  cursor: default;
+  border-color: color-mix(in srgb, var(--accent-amber) 55%, transparent);
+  box-shadow: var(--shadow-md);
+  z-index: 2;
+}
+.cm-thread:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--accent-primary));
+  outline-offset: 2px;
+}
+
+.cm-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.cm-avatar {
+  width: 22px !important;
+  height: 22px !important;
+  font-size: 0.625rem !important;
+}
+
+.cm-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-main);
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cm-when {
+  font-weight: 400;
+  font-size: 0.625rem;
+  color: var(--text-faint);
+}
+
+.cm-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.cm-icon-btn:hover {
+  background: color-mix(in srgb, var(--text-main) 9%, transparent);
+  color: var(--text-main);
+}
+
+.cm-text {
+  margin: 0.4rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cm-more {
+  margin-top: 0.4rem;
+  font-size: 0.6875rem;
+  color: var(--accent-primary-text, var(--accent-primary));
+}
+
+.cm-reply {
+  margin-top: 0.6rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.cm-reply-start {
+  display: block;
+  width: 100%;
+  margin-top: 0.6rem;
+  text-align: left;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  padding: 0.35rem 0.7rem;
+  cursor: text;
+}
+.cm-reply-start:hover {
+  border-color: var(--border-medium);
+}
+
+.cm-composer {
+  margin-top: 0.5rem;
+}
+
+.cm-input {
+  width: 100%;
+  resize: none;
+  min-height: 2.1rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--text-main);
+  background: var(--bg-input);
+  border: 1px solid var(--border-active);
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.55rem;
+  outline: none;
+}
+
+.cm-composer-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+
+.cm-btn {
+  font-size: 0.75rem !important;
+  padding: 0.25rem 0.65rem !important;
+}
+
+/* Tools → All comments */
+.cm-all {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.cm-all-filter {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--text-main) 6%, transparent);
+  margin-bottom: 0.25rem;
+}
+.cm-all-filter button {
+  flex: 1;
+  font-size: 0.6875rem;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  padding: 0.2rem 0.3rem;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.cm-all-filter button[data-on] {
+  background: var(--bg-card);
+  color: var(--text-main);
+  box-shadow: var(--shadow-sm);
+}
+
+.cm-all-empty {
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  text-align: center;
+  padding: 0.75rem 0.25rem;
+}
+
+.cm-all-row {
+  display: flex;
+  gap: 0.25rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+}
+.cm-all-row[data-resolved] {
+  opacity: 0.72;
+}
+
+.cm-all-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  text-align: left;
+  padding: 0.45rem 0.55rem;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+.cm-all-main:disabled {
+  cursor: default;
+}
+
+.cm-all-quote {
+  font-size: 0.6875rem;
+  font-style: italic;
+  color: var(--text-faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cm-all-text {
+  font-size: 0.75rem;
+  color: var(--text-main);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cm-all-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  font-size: 0.625rem;
+  color: var(--text-faint);
+}
+.cm-all-meta .cm-avatar {
+  width: 16px !important;
+  height: 16px !important;
+  font-size: 0.5rem !important;
+}
+
+.cm-all-actions {
+  display: flex;
+  flex-direction: column;
+  padding: 0.25rem 0.2rem;
+}
+
+/* ---- Spreadsheets ------------------------------------------------------------------------------------------------ */
+
+.sheet-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+  padding: 0.2rem 0.35rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--bg-card);
+}
+
+.sheet-tool {
+  padding: 0.28rem 0.4rem !important;
+  min-width: 26px;
+  justify-content: center;
+  font-size: 0.75rem !important;
+  color: var(--text-secondary);
+}
+.sheet-tool[data-on] {
+  background: color-mix(in srgb, var(--accent-primary) 18%, transparent);
+  color: var(--text-main);
+}
+.sheet-tool--text {
+  gap: 0.25rem;
+  font-family: var(--font-sans);
+}
+.sheet-tool:disabled {
+  opacity: 0.4;
+}
+
+.sheet-tool-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--border-subtle);
+  margin: 0 0.2rem;
+}
+
+.sheet-swatch-letter {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 700;
+  font-size: 0.75rem;
+  line-height: 1;
+  min-height: 14px;
+}
+.sheet-swatch-letter[data-kind='fill']::before {
+  content: '';
+  width: 12px;
+  height: 9px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+}
+
+.sheet-swatch-bar {
+  width: 14px;
+  height: 3px;
+  margin-top: 2px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px var(--border-medium);
+}
+
+.sheet-swatches {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(6, 20px);
+  gap: 5px;
+  padding: 8px !important;
+}
+
+.sheet-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 0;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+.sheet-swatch--none {
+  background: linear-gradient(135deg, transparent 45%, var(--accent-rose) 46%, var(--accent-rose) 54%, transparent 55%), var(--bg-input);
+}
+
+.sheet-find {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  padding: 0.4rem 0.6rem;
+  margin-bottom: 0.5rem;
+}
+.sheet-find .office-input {
+  width: 160px;
+}
+.sheet-find-count {
+  font-size: 0.6875rem;
+  color: var(--text-faint);
+  min-width: 4rem;
+}
+
+.sheet-formula-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  padding: 0.25rem 0.5rem;
+  background: var(--bg-input);
+}
+.sheet-formula-bar input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-main);
+  font-size: 0.8125rem;
+  font-family: var(--font-mono);
+}
+
+.sheet-name-box {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  min-width: 4.5rem;
+  font-family: var(--font-mono);
+  padding-right: 0.5rem;
+  border-right: 1px solid var(--border-subtle);
+}
+
+.sheet-fx {
+  font-style: italic;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  font-family: Georgia, serif;
+}
+
+.sheet-scroll {
+  overflow: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  outline: none;
+  max-height: 560px;
+}
+.sheet-scroll:focus-visible {
+  border-color: var(--border-active);
+}
+
+.sheet-grid {
+  display: grid;
+  width: max-content;
+  user-select: none;
+}
+
+.sheet-corner {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  height: 30px;
+  background: var(--bg-surface);
+  border: 0;
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+}
+.sheet-corner::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  border: 5px solid transparent;
+  border-right-color: var(--text-faint);
+  border-bottom-color: var(--text-faint);
+  opacity: 0.6;
+}
+
+.sheet-header-cell {
+  cursor: pointer;
+  user-select: none;
+}
+.sheet-header-cell[data-on] {
+  background: color-mix(in srgb, var(--accent-primary) 16%, var(--bg-surface));
+  color: var(--text-main);
+}
+
+.sheet-col-resize {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 2;
+}
+.sheet-col-resize:hover {
+  background: var(--accent-primary);
+  opacity: 0.6;
+}
+
+.sheet-cell[data-in-range] {
+  background-image: linear-gradient(color-mix(in srgb, var(--accent-primary) 14%, transparent), color-mix(in srgb, var(--accent-primary) 14%, transparent));
+}
+.sheet-cell[data-match] {
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent-amber) 70%, transparent);
+}
+.sheet-cell[data-wrap] {
+  height: auto;
+  min-height: 30px;
+  white-space: normal;
+  align-items: flex-start;
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+}
+.sheet-cell[data-wrap] .sheet-cell-value {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sheet[data-gridlines='off'] .sheet-cell {
+  border-right-color: transparent;
+  border-bottom-color: transparent;
+}
+
+.sheet-status {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  min-height: 1.5rem;
+  padding: 0.3rem 0.25rem 0;
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.sheet-status-hint {
+  color: var(--text-faint);
+  margin-right: auto;
+}
+
+/* ---- Dialogs ----------------------------------------------------------------------------------------------------- */
+
+.office-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.office-dialog-note {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  margin: 0;
+}
+.office-dialog-note code {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.office-dialog-problem {
+  font-size: 0.8125rem;
+  color: var(--accent-rose);
+  margin: 0;
+}
+
+.office-dialog-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+.office-dialog-row > * {
+  flex: 1;
+}
+.office-dialog-row > button {
+  flex: none;
+}
+
+.office-input {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  padding: 0.35rem 0.55rem;
+  font-size: 0.8125rem;
+  color: var(--text-main);
+  outline: none;
+}
+.office-input:focus {
+  border-color: var(--border-active);
+}
+
+.office-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.office-choice {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+.office-choice legend {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+.office-choice label {
+  display: flex;
+  gap: 0.45rem;
+  align-items: flex-start;
+}
+.office-choice--row {
+  flex-direction: row;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.office-check {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.office-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  margin-left: 0.4rem;
+  color: var(--accent-primary-text, var(--accent-primary));
+  font-size: 0.75rem;
+}
+
+.office-file-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 46vh;
+  overflow-y: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.office-file-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: left;
+  padding: 0.5rem 0.65rem;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  cursor: pointer;
+}
+.office-file-row:last-child {
+  border-bottom: 0;
+}
+.office-file-row:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text-main) 5%, transparent);
+}
+.office-file-row:disabled {
+  cursor: progress;
+}
+
+.office-file-icon[data-kind='document'] {
+  color: #4285f4;
+}
+.office-file-icon[data-kind='spreadsheet'] {
+  color: #0f9d58;
+}
+
+.office-file-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.8125rem;
+}
+
+.office-file-meta {
+  font-size: 0.6875rem;
+  color: var(--text-faint);
+}
+
+.office-spin {
+  animation: office-spin 0.9s linear infinite;
+}
+@keyframes office-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.office-stats {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.45rem 1.25rem;
+  font-size: 0.8125rem;
+}
+.office-stats > span:nth-child(odd) {
+  color: var(--text-muted);
+}
+.office-stats > span:nth-child(even) {
+  color: var(--text-main);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.office-chars {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 0.3rem;
+}
+.office-chars .btn-modern-ghost {
+  font-size: 1.05rem;
+  padding: 0.35rem 0;
+  justify-content: center;
+}
+
+/* ---- The full name of a page in the sidebar ---------------------------------------------------------------------- */
+
+.full-name-reveal {
+  position: fixed;
+  z-index: var(--z-menu, 60);
+  display: flex;
+  align-items: center;
+  padding: 3px 7px !important;
+  border-radius: 8px !important;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  animation: full-name-in 0.14s ease-out;
+}
+@keyframes full-name-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-thread {
+    transition: none;
+  }
+  .full-name-reveal,
+  .office-spin {
+    animation: none;
+  }
+}
+
+/* ---- Printing ---------------------------------------------------------------------------------------------------- */
+
+.slides-print-area {
+  display: none;
+}
+
+@media print {
+  .slides-print-area,
+  .slides-print-area * {
+    visibility: visible;
+  }
+  .slides-print-area {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+  }
+  .slides-print-page {
+    width: 960px;
+    height: 540px;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+    zoom: 1.33;
+  }
+  .doc-print-area .doc-comment-anchor {
+    background: none !important;
+    border-bottom: 0 !important;
+  }
+  .doc-page-break {
+    border: 0;
+    height: 0;
+    margin: 0;
+  }
+  .doc-page-break::after {
+    display: none;
+  }
+  .doc-print-area--sheet .sheet-scroll {
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0;
+  }
+  .doc-print-area--sheet .sheet-toolbar,
+  .doc-print-area--sheet .sheet-formula-bar,
+  .doc-print-area--sheet .sheet-status,
+  .doc-print-area--sheet .sheet-find {
+    display: none !important;
+  }
+}
+
+/* ---- The page's title and its words ------------------------------------------------------------------------------ */
+
+/* The title wraps onto more lines rather than being cut off (it's a text box as tall as its words). */
+textarea.doc-title-input {
+  display: block;
+  width: 100%;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-top: 1rem;
+  padding: 0;
+  outline: none;
+  letter-spacing: -0.02em;
+}
+
+/* Highlighted words keep dark text on their light highlight, in the dark look too (a colour chosen for them still wins). */
+.doc-print-area .ProseMirror span[style*='background-color'] {
+  color: #1d1d1f;
+  border-radius: 2px;
+}
+
+/* A world's card linked from a page with @. */
+.doc-print-area .world-ref {
+  color: var(--accent-primary-text);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.page-world-picker {
+  position: fixed;
+  z-index: var(--z-menu);
+  width: 310px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.page-world-problem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background: var(--surface-secondary, rgba(127, 127, 127, 0.12));
+  font-size: 0.875rem;
+}

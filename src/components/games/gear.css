@@ -1,0 +1,536 @@
+/* Gear: pieces over their rarity's glow, the worn grid, the stash and a piece's sheet. The glow tells rarities
+   apart at a glance; the rarity is also written on every piece and marked on its frame, never colour alone. */
+
+.gear,
+.gear-tile,
+.gear-sheet,
+.games-drop {
+  --glow-common: color-mix(in srgb, var(--text-secondary) 35%, transparent);
+  --glow-magic: #3d7be0;
+  --glow-rare: #d9a520;
+  --glow-set: #2f9e55;
+  --glow-legendary: #e8622a;
+}
+
+/* The dialog lays its content out as a two-column form: the gear screen takes the whole row. */
+.gear {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 520px minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.gear__worn,
+.gear__stash {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.gear__wallet {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+}
+
+/* ---- What's worn, on the person's figure ------------------------------------------------------------------------ */
+
+.gear-doll {
+  position: relative;
+  flex: none;
+  max-width: 100%;
+  border-radius: var(--radius-lg, 16px);
+  border: 1px solid var(--border-subtle);
+  background:
+    radial-gradient(ellipse 42% 48% at 50% 46%, color-mix(in srgb, var(--accent-blue, #6b7cff) 13%, transparent) 0%, transparent 100%),
+    rgba(var(--overlay-rgb), 0.03);
+  overflow: hidden;
+}
+
+/* In the dark look the figure stands in a spotlight. */
+.dark .gear-doll {
+  box-shadow: inset 0 0 90px rgb(0 0 0 / 0.5);
+}
+
+.gear-doll__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.gear-doll__floor {
+  fill: rgb(0 0 0 / 0.35);
+  filter: blur(4px);
+}
+
+.gear-doll__body {
+  fill: rgba(var(--overlay-rgb), 0.1);
+  stroke: rgba(var(--overlay-rgb), 0.28);
+  stroke-width: 3;
+}
+
+.gear-doll__muscle {
+  fill: rgba(var(--overlay-rgb), 0.07);
+  stroke: rgba(var(--overlay-rgb), 0.16);
+  stroke-width: 2;
+  transition: fill 0.3s ease;
+}
+
+.gear-doll__face {
+  fill: none;
+  stroke: rgba(var(--overlay-rgb), 0.3);
+  stroke-width: 3;
+}
+
+/* A worn piece lights the part of the body it dresses, in its own glow. */
+.gear-doll [data-glow='common'] {
+  --lit: rgba(var(--overlay-rgb), 0.6);
+}
+.gear-doll [data-glow='magic'] {
+  --lit: var(--glow-magic);
+}
+.gear-doll [data-glow='rare'] {
+  --lit: var(--glow-rare);
+}
+.gear-doll [data-glow='set'] {
+  --lit: var(--glow-set);
+}
+.gear-doll [data-glow='legendary'] {
+  --lit: var(--glow-legendary);
+}
+
+/* Faint: the colour of the piece's rarity over the muscles it covers, with a soft glow round them. */
+.gear-doll__muscle[data-glow] {
+  fill: color-mix(in srgb, var(--lit) 18%, transparent);
+  stroke: color-mix(in srgb, var(--lit) 50%, transparent);
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--lit) 40%, transparent));
+}
+
+/* A helm tints the whole head, over the face, and rings it. */
+.gear-doll__face[data-glow] {
+  fill: color-mix(in srgb, var(--lit) 16%, transparent);
+  stroke: color-mix(in srgb, var(--lit) 70%, transparent);
+  stroke-width: 5;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--lit) 45%, transparent));
+}
+
+.gear-doll__link line {
+  stroke: rgba(var(--overlay-rgb), 0.22);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+}
+
+.gear-doll__link circle {
+  fill: var(--bg-surface);
+  stroke: rgba(var(--overlay-rgb), 0.35);
+  stroke-width: 1;
+}
+
+.gear-doll__link[data-worn] line {
+  stroke: color-mix(in srgb, var(--lit) 75%, transparent);
+  stroke-dasharray: none;
+}
+
+.gear-doll__link[data-worn] circle {
+  fill: var(--lit);
+  stroke: none;
+  filter: drop-shadow(0 0 4px var(--lit));
+}
+
+.gear-doll__slot {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  width: 76px;
+}
+
+.gear-doll__slot > .t-caption {
+  color: var(--text-secondary);
+}
+
+.gear-doll__empty {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: var(--radius-md, 12px);
+  border: 1px dashed var(--border-medium);
+  background: rgba(var(--overlay-rgb), 0.03);
+}
+
+/* The outline of what goes here, faint, as games show an empty place. */
+.gear-doll__empty img {
+  width: 70%;
+  height: 70%;
+  object-fit: contain;
+  filter: grayscale(1) brightness(1.6) contrast(0.6);
+  opacity: 0.22;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gear-doll__muscle {
+    transition: none;
+  }
+}
+
+.gear-stash {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 0.5rem;
+}
+
+/* ---- A piece ---------------------------------------------------------------------------------------------------- */
+
+.gear-tile {
+  --glow: var(--glow-common);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.15rem;
+  width: 76px;
+  padding: 0.25rem;
+  border-radius: var(--radius-md, 12px);
+  border: 1px solid color-mix(in srgb, var(--glow) 70%, var(--border-subtle));
+  background: var(--bg-surface);
+  font: inherit;
+  color: var(--text-main);
+  cursor: default;
+}
+
+button.gear-tile {
+  cursor: pointer;
+}
+
+button.gear-tile:hover {
+  border-color: var(--glow);
+}
+
+.gear-tile[aria-pressed='true'] {
+  outline: 2px solid var(--accent-blue, var(--glow));
+  outline-offset: 1px;
+}
+
+.gear-tile[data-glow='magic'] {
+  --glow: var(--glow-magic);
+}
+.gear-tile[data-glow='rare'] {
+  --glow: var(--glow-rare);
+  border-width: 2px;
+}
+.gear-tile[data-glow='set'] {
+  --glow: var(--glow-set);
+  border-style: double;
+  border-width: 3px;
+}
+.gear-tile[data-glow='legendary'] {
+  --glow: var(--glow-legendary);
+  border-width: 2px;
+}
+/* A legendary's frame is marked with corners, so it reads without its colour. */
+.gear-tile[data-glow='legendary']::before,
+.gear-tile[data-glow='legendary']::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--glow);
+  pointer-events: none;
+}
+.gear-tile[data-glow='legendary']::before {
+  top: -4px;
+  left: -4px;
+  border-right: none;
+  border-bottom: none;
+}
+.gear-tile[data-glow='legendary']::after {
+  bottom: -4px;
+  right: -4px;
+  border-left: none;
+  border-top: none;
+}
+
+.gear-tile[data-dim] .gear-tile__art img {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+}
+
+.gear-tile__art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: calc(var(--radius-md, 12px) - 4px);
+  background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--glow) 55%, transparent) 0%, color-mix(in srgb, var(--glow) 18%, transparent) 45%, transparent 72%);
+}
+
+.gear-tile[data-glow='common'] .gear-tile__art {
+  background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--glow) 30%, transparent) 0%, transparent 70%);
+}
+
+.gear-tile__art img {
+  width: 92%;
+  height: 92%;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+}
+
+.gear-tile__rarity {
+  font-size: 0.625rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text-secondary);
+  line-height: 1.1;
+}
+
+.gear-tile__dur {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.gear-tile__dur > span {
+  display: block;
+  height: 100%;
+  background: var(--accent-green, #3a9d5d);
+}
+
+.gear-tile__dur[data-wear='worn'] > span {
+  background: var(--accent-amber, #d9a520);
+}
+
+.gear-tile__dur[data-wear='nearly broken'] > span {
+  background: var(--accent-rose, #d84a5a);
+}
+
+.gear-tile[data-size='big'] {
+  width: 132px;
+  flex: none;
+}
+
+/* ---- Its sheet ------------------------------------------------------------------------------------------------------ */
+
+/* Above the stash, in its column: what the chosen piece is, and what can be done with it. */
+.gear-sheet {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding-bottom: 1rem;
+  margin-bottom: 0.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.gear-sheet__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.gear-sheet__body h3,
+.gear-sheet__body p {
+  margin: 0;
+}
+
+.gear-sheet__kicker {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.gear-sheet__need {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+}
+
+.gear-sheet__need[data-unmet] {
+  color: var(--accent-rose, #d84a5a);
+}
+
+.gear-sheet__power {
+  display: flex;
+  gap: 0.35rem;
+  align-items: baseline;
+  color: var(--text-main);
+}
+
+.gear-sheet__power > svg {
+  flex: none;
+  color: var(--glow-legendary);
+}
+
+.gear-props {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.8125rem;
+}
+
+.gear-props > li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.gear-props > li[data-built-in] {
+  font-weight: 600;
+}
+
+.gear-link {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.75rem;
+  color: var(--accent-blue, var(--text-secondary));
+  cursor: pointer;
+}
+
+.gear-link:disabled {
+  color: var(--text-tertiary);
+  cursor: default;
+}
+
+.gear-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.25rem;
+}
+
+.gear-set {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.gear-set__name {
+  font-weight: 600;
+}
+
+.gear-set ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.75rem;
+  color: var(--text-tertiary);
+}
+
+.gear-set li[data-on] {
+  color: var(--text-main);
+}
+
+.gear-set li > .tabular {
+  display: inline-grid;
+  place-items: center;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-right: 0.25rem;
+  border-radius: 50%;
+  border: 1px solid var(--border-medium);
+  font-size: 0.625rem;
+}
+
+.gear-set li[data-on] > .tabular {
+  border-color: var(--glow-set);
+  background: color-mix(in srgb, var(--glow-set) 25%, transparent);
+}
+
+/* ---- In a run: gear in a shop, what was found ---------------------------------------------------------------------- */
+
+.games-wares {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.games-ware {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.games-ware > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.games-found {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+/* A raid together's drops: the heading above the tiles. */
+.games-found > .t-headline {
+  flex-basis: 100%;
+}
+
+.games-found > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* ---- The moment a piece drops ------------------------------------------------------------------------------------- */
+
+.games-drop {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  width: 62%;
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.games-drop .gear-tile {
+  width: 100%;
+  border: none;
+  background: transparent;
+}
+
+.games-drop .gear-tile__rarity,
+.games-drop .gear-tile__dur {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .gear {
+    grid-template-columns: 1fr;
+  }
+  .gear-sheet {
+    flex-direction: column;
+  }
+}
+
+.games-replay__portrait {
+  position: relative;
+}
+
+/* The beaten enemy fades to grey behind it; the piece itself keeps its colours. */
+.games-replay__portrait[data-beaten] .games-drop img,
+.games-drop img {
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.6));
+}

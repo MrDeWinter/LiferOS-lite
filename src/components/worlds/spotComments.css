@@ -1,0 +1,150 @@
+/* Comments pinned to spots on a map or a canvas, and the others' pointers. */
+.spot-comments,
+.live-pointers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.spot-comment {
+  position: absolute;
+  transform: translate(-4px, calc(-100% + 4px));
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border: 2px solid #ffffff;
+  border-radius: 13px 13px 13px 3px;
+  background: var(--spot, var(--accent-primary));
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  pointer-events: auto;
+  cursor: pointer;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.spot-comment[data-resolved] {
+  opacity: 0.55;
+  filter: grayscale(0.7);
+}
+
+.spot-comment[data-open] {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.spot-comment--draft {
+  background: var(--accent-primary);
+  pointer-events: none;
+}
+
+.spot-thread {
+  position: absolute;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 300px;
+  max-height: 420px;
+  padding: 0.7rem;
+  overflow: auto;
+  pointer-events: auto;
+}
+
+.spot-thread__head,
+.spot-thread__row,
+.spot-thread__acts,
+.spot-thread__who {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.spot-thread__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.spot-thread__entry + .spot-thread__entry {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.spot-thread__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.spot-thread__text {
+  margin: 0.2rem 0 0;
+  white-space: pre-wrap;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.spot-thread__write {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.3rem;
+}
+
+.spot-thread__write textarea {
+  flex: 1;
+  resize: vertical;
+  min-height: 3.4rem;
+}
+
+.live-pointer {
+  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  gap: 2px;
+  transition: left 0.08s linear, top 0.08s linear;
+}
+
+.live-pointer span {
+  margin-top: 12px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--who);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-pointer {
+    transition: none;
+  }
+}
+
+.live-here {
+  position: absolute;
+  left: 12px;
+  top: 52px;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+}
+
+.live-here__who {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 700;
+}

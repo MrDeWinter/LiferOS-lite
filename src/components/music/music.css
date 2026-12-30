@@ -1,0 +1,115 @@
+/*
+ * The music player in the top bar (MusicPlayer.tsx): the games' 25 loops, anywhere in LiferOS. Its panel is part of
+ * the navigation layer, so it's on the menus' glass.
+ */
+
+.music-player {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.music-player__button[data-on] {
+  color: var(--accent-primary);
+}
+
+.music-player__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 200px;
+  height: 28px;
+  padding: 0 0.6rem;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.music-player__name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.music-player__name:hover {
+  color: var(--text-main);
+}
+
+.music-player__panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: var(--z-menu, 60);
+  width: 320px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.music-player__now {
+  display: flex;
+  flex-direction: column;
+}
+
+.music-player__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.music-player__volume {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+}
+
+.music-player__volume input {
+  flex: 1;
+  accent-color: var(--accent-primary);
+}
+
+.music-player__check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.music-player__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 220px;
+  overflow: auto;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.music-player__list button {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.35rem 0.25rem;
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: 0.75rem;
+  color: var(--text-main);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+
+.music-player__list button:hover,
+.music-player__list button[aria-current='true'] {
+  background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+}
+
+.music-player__list .t-footnote {
+  margin-left: auto;
+}

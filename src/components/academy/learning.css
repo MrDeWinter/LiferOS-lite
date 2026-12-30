@@ -1,0 +1,122 @@
+/*
+ * The Academy's Learning view (LearningView.tsx), in the Academy's own look: the CRM dashboard's cards and charts
+ * (their colours are set on .crm-dash), with a few parts of its own.
+ */
+
+.learning-view__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding-bottom: 1.5rem;
+}
+
+.learning-view__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.learning-view__summary {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.learning-view__tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.learning-view__tile-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.learning-view__tile-label svg {
+  color: var(--text-muted);
+}
+
+/* The series' colour beside its name, so a tile and its part of the chart read as one. */
+.learning-view__swatch {
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.learning-levels {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.learning-levels__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.learning-levels__icon {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+}
+
+.learning-levels__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.learning-levels__name {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.learning-levels__name span {
+  font-weight: 500;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.learning-levels__track {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(var(--overlay-rgb), 0.08);
+  overflow: hidden;
+}
+
+.learning-levels__track span {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
+
+.learning-levels__from {
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+@container (max-width: 760px) {
+  .learning-view__tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

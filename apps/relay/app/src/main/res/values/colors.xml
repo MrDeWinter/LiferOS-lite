@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- LiferOS's accent colour and page (src/index.css: accent-primary, bg-app). -->
+    <color name="liferos_indigo">#5856D6</color>
+    <color name="liferos_background">#F5F5F7</color>
+</resources>

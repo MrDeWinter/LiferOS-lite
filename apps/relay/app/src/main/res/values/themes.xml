@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The window behind the Compose screens (they draw their own colours). -->
+    <style name="Theme.LiferCompanion" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/liferos_background</item>
+    </style>
+</resources>

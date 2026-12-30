@@ -1,0 +1,1287 @@
+/* Workspace → Mail. The frame and sidebar are the CRM's (crm.css), so the two sub-pages match;
+   these are Mail's own parts: the list, the email you're reading, writing, and adding a mailbox. */
+
+.mail-app {
+  min-height: 560px;
+}
+
+.mail-main {
+  min-width: 0;
+}
+
+/* ---- Sidebar extras ------------------------------------------------------------------ */
+
+.mail-sidebar__write {
+  justify-content: center;
+  gap: 0.4rem;
+  height: 34px;
+  margin: 0.1rem 0.2rem 0.65rem;
+}
+
+.mail-sidebar__unread {
+  color: var(--accent-primary-text);
+  font-weight: 600;
+}
+
+.mail-menu {
+  min-width: 250px;
+}
+
+.mail-menu__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mail-menu__check {
+  margin-left: auto;
+}
+
+/* ---- List and reader ------------------------------------------------------------------ */
+
+.mail-panes {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+}
+
+.mail-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--border-subtle);
+}
+
+.mail-list__head {
+  height: 52px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0 0.6rem 0 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.mail-list__title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.mail-list__title h2 {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mail-list__count {
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.mail-search {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 32px;
+  margin: 0.6rem 0.75rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  color: var(--text-muted);
+}
+
+.mail-search:focus-within {
+  border-color: var(--accent-primary);
+}
+
+.mail-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.8125rem;
+  outline: none;
+}
+
+/* The field's own border shows focus; a ring on the input inside it would draw a second one. */
+.mail-search input:focus-visible {
+  box-shadow: none;
+}
+
+.mail-search__clear {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.mail-list__rows {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 0.4rem 0.6rem;
+}
+
+.mail-row {
+  display: flex;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.55rem 0.55rem 0.55rem 0.35rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mail-row + .mail-row {
+  margin-top: 1px;
+}
+
+.mail-row:hover {
+  background: rgba(var(--overlay-rgb), 0.05);
+}
+
+.mail-row[data-active] {
+  background: rgba(var(--overlay-rgb), 0.09);
+  color: var(--text-main);
+}
+
+.mail-row__dot {
+  width: 7px;
+  height: 7px;
+  margin-top: 0.4rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.mail-row[data-unread] .mail-row__dot {
+  background: var(--accent-primary);
+}
+
+.mail-row__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.mail-row__line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.mail-row__who,
+.mail-row__subject {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mail-row__who {
+  font-size: 0.8125rem;
+  color: var(--text-main);
+}
+
+.mail-row__subject {
+  font-size: 0.75rem;
+}
+
+.mail-row[data-unread] .mail-row__who,
+.mail-row[data-unread] .mail-row__subject {
+  font-weight: 650;
+  color: var(--text-main);
+}
+
+.mail-row__date {
+  flex-shrink: 0;
+  font-size: 0.6875rem;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.mail-row__marks {
+  display: flex;
+  gap: 0.3rem;
+  flex-shrink: 0;
+  color: var(--text-faint);
+}
+
+.mail-row__star {
+  color: var(--accent-amber);
+  fill: currentColor;
+}
+
+.mail-list__more {
+  display: flex;
+  margin: 0.5rem auto 0;
+}
+
+.mail-empty {
+  margin: 2.5rem 1rem;
+  font-size: 0.8125rem;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.mail-spin {
+  animation: mail-spin 0.9s linear infinite;
+}
+
+@keyframes mail-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mail-spin {
+    animation: none;
+  }
+}
+
+.mail-reader {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.mail-reader--empty {
+  align-items: center;
+  justify-content: center;
+}
+
+.mail-toolbar {
+  height: 52px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+  overflow-x: auto;
+}
+
+.mail-toolbar .btn-modern-ghost {
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.mail-toolbar__gap {
+  flex: 1;
+}
+
+.mail-toolbar .mail-reader__back {
+  display: none;
+}
+
+.mail-reader__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.1rem 1.4rem 1.5rem;
+}
+
+.mail-reader__subject {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.mail-reader__from {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  margin-top: 0.8rem;
+}
+
+.mail-avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent-primary) 18%, transparent);
+  color: var(--accent-primary-text);
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.mail-reader__people {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.8125rem;
+  color: var(--text-main);
+}
+
+.mail-reader__address,
+.mail-reader__line {
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.mail-reader__line {
+  font-size: 0.75rem;
+}
+
+.mail-reader__date {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* An email is drawn on a light page, as its sender designed it; plain text follows LiferOS's look. */
+.mail-frame {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: #ffffff;
+}
+
+.mail-frame[data-plain] {
+  background: transparent;
+}
+
+.mail-pictures {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.mail-pictures__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.mail-pictures .btn-modern-secondary {
+  flex-shrink: 0;
+}
+
+/* ---- Adding a mailbox ------------------------------------------------------------------ */
+
+.mail-setup {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 2rem 1rem;
+  overflow-y: auto;
+}
+
+.mail-setup__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  width: min(460px, 100%);
+  padding: 1.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-md);
+}
+
+.mail-setup .crm-form {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.mail-setup__icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent-primary) 16%, transparent);
+  color: var(--accent-primary-text);
+}
+
+.mail-setup__title {
+  margin: 0;
+}
+
+.mail-setup__lead {
+  margin: -0.35rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.mail-setup__privacy {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: -0.2rem 0 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.mail-setup__change {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-primary-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.mail-setup .crm-input-group {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.mail-setup .crm-input-group .crm-select {
+  width: 120px;
+  flex-shrink: 0;
+}
+
+.mail-setup__buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+/* ---- Writing ---------------------------------------------------------------------------- */
+
+.mail-compose {
+  gap: 0.8rem;
+}
+
+.mail-compose__fields {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.mail-compose__row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 36px;
+  padding: 0 0.7rem;
+}
+
+.mail-compose__row + .mail-compose__row {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.mail-compose__label {
+  width: 56px;
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.mail-compose__input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  border: 0;
+  background: none;
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.8125rem;
+  outline: none;
+}
+
+.mail-compose__from {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.mail-compose__toggle {
+  border: 0;
+  background: none;
+  color: var(--accent-primary-text);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.mail-compose__attach {
+  margin-right: auto;
+  gap: 0.35rem;
+}
+
+.mail-compose__original {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.mail-editor {
+  display: flex;
+  flex-direction: column;
+  min-height: 240px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.mail-editor__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 0.3rem 0.4rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.mail-editor__button {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.mail-editor__button:hover {
+  background: rgba(var(--overlay-rgb), 0.07);
+  color: var(--text-main);
+}
+
+.mail-editor__button[data-active] {
+  background: rgba(var(--overlay-rgb), 0.11);
+  color: var(--text-main);
+}
+
+.mail-editor__link {
+  display: inline-flex;
+  gap: 0.3rem;
+  margin-left: 0.3rem;
+}
+
+.mail-editor__link input {
+  width: 240px;
+  height: 28px;
+  padding: 0 0.5rem;
+  border: 1px solid var(--border-medium);
+  border-radius: 6px;
+  background: var(--bg-input);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.75rem;
+}
+
+.mail-editor__content {
+  min-height: 200px;
+  max-height: 46dvh;
+  overflow-y: auto;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--text-main);
+  outline: none;
+}
+
+.mail-editor__content p {
+  margin: 0 0 0.5em;
+}
+
+.mail-editor__content ul {
+  list-style: disc;
+}
+
+.mail-editor__content ol {
+  list-style: decimal;
+}
+
+.mail-editor__content ul,
+.mail-editor__content ol {
+  margin: 0 0 0.5em;
+  padding-left: 1.4em;
+}
+
+.mail-editor__content blockquote {
+  margin: 0.4em 0;
+  padding-left: 0.8em;
+  border-left: 2px solid var(--border-medium);
+  color: var(--text-secondary);
+}
+
+.mail-editor__content a {
+  color: var(--accent-primary-text);
+  text-decoration: underline;
+}
+
+.mail-editor__content p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--text-faint);
+  pointer-events: none;
+}
+
+/* ---- Narrow screens: the list, or the email ---------------------------------------------- */
+
+@media (max-width: 900px) {
+  .mail-panes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mail-panes[data-reading] .mail-list {
+    display: none;
+  }
+
+  .mail-panes:not([data-reading]) .mail-reader {
+    display: none;
+  }
+
+  .mail-toolbar .mail-reader__back {
+    display: inline-flex;
+  }
+}
+
+/* An email on its way: its subject and sender show at once, the rest follows. */
+.mail-reader__coming {
+  margin: 1.5rem 0 0;
+  text-align: left;
+}
+
+/* ---- The CRM, from an email ---------------------------------------------------- */
+
+/* Under the sender: who on the email is in the CRM, and Add to the CRM. Lines up with the sender's name. */
+.mail-crm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  padding-left: calc(34px + 0.7rem);
+}
+
+.mail-crm__person {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  max-width: 100%;
+  min-height: 26px;
+  padding: 0.15rem 0.6rem 0.15rem 0.2rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: rgba(var(--overlay-rgb), 0.03);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.mail-crm__person:hover {
+  border-color: var(--border-medium);
+}
+
+.mail-crm__kind {
+  padding: 0.05rem 0.45rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
+  color: var(--accent-primary-text);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+
+.mail-crm__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.mail-crm__space {
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.mail-crm__logged {
+  flex-shrink: 0;
+  color: var(--accent-emerald);
+}
+
+.mail-crm__action {
+  min-height: 26px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.75rem;
+}
+
+.mail-crm__added {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.mail-crm__added svg {
+  color: var(--accent-emerald);
+}
+
+/* A choice that's on or off (Settings → Mail, Add to the CRM). */
+.mail-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.mail-check input {
+  accent-color: var(--accent-primary);
+}
+
+/* Templates (in an email) and Insert a blank (in a template): a word, not an icon. */
+.mail-editor__spacer {
+  flex: 1;
+}
+
+.mail-editor__button.mail-editor__templates {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 0.55rem;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.mail-compose__from-choice {
+  cursor: pointer;
+}
+
+/* "Sent", after an email written from elsewhere in LiferOS (a CRM record). */
+.mail-sent-note {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  z-index: var(--z-over-sheet);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: min(560px, calc(100% - 2rem));
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-main);
+  font-size: 0.8125rem;
+}
+
+.mail-sent-note svg {
+  flex-shrink: 0;
+  color: var(--accent-emerald);
+}
+
+/* A person in the CRM, tagged in the list before the email is opened. */
+.mail-row__line .mail-row__who {
+  flex: 0 1 auto;
+}
+
+.mail-row__date {
+  margin-left: auto;
+}
+
+.mail-row__crm {
+  flex-shrink: 0;
+  padding: 0 0.4rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--accent-primary) 14%, transparent);
+  color: var(--accent-primary-text);
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+/* An email from a CRM timeline, opened whole. */
+.mail-reader-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: min(88dvh, 920px);
+}
+
+.mail-toolbar.mail-reader-dialog__toolbar {
+  height: auto;
+  padding: 0 0 0.6rem;
+}
+
+.mail-reader-dialog__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding-right: 0.25rem;
+}
+
+.mail-reader-dialog .mail-reader__from {
+  margin-top: 0;
+}
+
+.mail-reader-dialog .crm-banner {
+  margin: 0;
+}
+
+.mail-reader-dialog__kept {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Settings → Mail: will this address's emails be trusted? */
+.mail-delivery {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mail-delivery li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--text-main);
+}
+
+.mail-delivery li > svg {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.mail-delivery li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.mail-delivery__name {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.mail-delivery__fix {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.mail-delivery__ok {
+  color: var(--accent-emerald);
+}
+
+.mail-delivery__missing {
+  color: var(--accent-amber);
+}
+
+/* Settings → Mail: the Mail assistant's choices. */
+.mail-assistant__choices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+/* What the Mail assistant made of an email: in the list, and on the email. */
+.mail-row__ai {
+  flex-shrink: 0;
+  padding: 0 0.4rem;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--overlay-rgb), 0.08);
+  color: var(--text-secondary);
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.mail-row__ai[data-kind='lead'],
+.mail-assistant-note[data-kind='lead'] .mail-assistant-note__icon {
+  color: var(--accent-emerald);
+}
+
+.mail-row__ai[data-kind='lead'] {
+  background: color-mix(in srgb, var(--accent-emerald) 14%, transparent);
+}
+
+.mail-row__ai[data-kind='needs-reply'] {
+  background: color-mix(in srgb, var(--accent-blue) 14%, transparent);
+  color: var(--accent-blue);
+}
+
+.mail-row__ai[data-kind='spam'] {
+  background: color-mix(in srgb, var(--accent-amber) 16%, transparent);
+  color: var(--accent-amber);
+}
+
+.mail-assistant-note {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  padding-left: calc(34px + 0.7rem);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.mail-assistant-note__icon {
+  flex-shrink: 0;
+  color: var(--accent-primary-text);
+}
+
+.mail-assistant-note__text strong {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.mail-assistant-note__who {
+  color: var(--text-muted);
+}
+
+.mail-reader-dialog .mail-assistant-note,
+.mail-reader-dialog .mail-crm {
+  padding-left: calc(34px + 0.7rem);
+}
+
+/* Mail → Sorted by The Business. */
+.mail-sorted {
+  display: flex;
+  flex-direction: column;
+  max-height: min(86dvh, 860px);
+}
+
+.mail-sorted__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.mail-sorted .crm-banner {
+  margin: 0;
+}
+
+.mail-sorted__heading {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.mail-sorted__all {
+  margin-left: auto;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.75rem;
+}
+
+.mail-sorted__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.mail-sorted__row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.75rem;
+}
+
+.mail-sorted__row + .mail-sorted__row {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.mail-sorted__row[data-undone] {
+  opacity: 0.6;
+}
+
+.mail-sorted__icon {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+
+.mail-sorted__what {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.8125rem;
+  color: var(--text-main);
+}
+
+.mail-sorted__why,
+.mail-sorted__subject {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.mail-sorted__subject {
+  color: var(--text-muted);
+}
+
+.mail-sorted__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.mail-sorted__empty {
+  margin: 0;
+  text-align: left;
+}
+
+/* How many emails a conversation in the list has. */
+.mail-row__count {
+  flex-shrink: 0;
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mail-sorted__problem {
+  font-size: 0.75rem;
+  color: var(--accent-rose);
+}
+
+/* ---- A conversation: the opened email in full, the others folded ------------------------------- */
+
+.mail-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.mail-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.mail-msg + .mail-msg,
+.mail-folded + .mail-msg,
+.mail-msg + .mail-folded {
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.mail-msg .mail-reader__from {
+  margin-top: 0;
+}
+
+.mail-msg .mail-reader__people[role='button'] {
+  cursor: pointer;
+}
+
+.mail-msg__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.mail-msg__actions {
+  display: flex;
+  gap: 0.1rem;
+}
+
+.mail-msg__actions .icon-btn {
+  width: 26px;
+  height: 26px;
+}
+
+.mail-folded {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: rgba(var(--overlay-rgb), 0.025);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.8125rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mail-folded:hover {
+  border-color: var(--border-medium);
+  background: rgba(var(--overlay-rgb), 0.05);
+}
+
+.mail-folded__who {
+  flex-shrink: 0;
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.mail-folded__to {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.mail-folded__date {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+
+.mail-avatar.mail-avatar--small {
+  width: 24px;
+  height: 24px;
+  font-size: 0.625rem;
+}
+
+.mail-thread__more {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px dashed var(--border-medium);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.mail-thread__looking {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+
+.mail-reader-dialog__kept[data-waiting] {
+  opacity: 0.7;
+}
+
+/* ---- The contact book ------------------------------------------------------------------------ */
+
+.mail-contact .crm-form {
+  max-width: 34rem;
+}
+
+.mail-contact__buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.mail-contact__note {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.mail-contact__problem {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--accent-rose);
+}
+
+/* A To, Cc or Bcc field with its suggestions (contacts, then CRM people). */
+.mail-address {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
+
+.mail-address__list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: -0.5rem;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  max-height: 17rem;
+  overflow-y: auto;
+}
+
+/* Two classes: the shared .menu-item can load after Mail's styles. */
+.mail-address__list .mail-address__item {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.05rem;
+}
+
+.mail-address__name {
+  font-weight: 500;
+}

@@ -1,0 +1,413 @@
+/*
+ * Creative Flow Kanban inside LiferOS.
+ *
+ * The board's components come from the original Intuitive Kanban unchanged,
+ * styled with Tailwind's warm "stone" greys. Inside `.cf-kanban` that one
+ * scale is re-pointed at LiferOS's own neutrals (cool greys; its obsidian
+ * surfaces in dark mode), so the board matches the rest of LiferOS without
+ * touching the components themselves.
+ */
+/* Apple's system greys (light) … The board writes secondary text in 500 and
+   icons and hints in 400, so 500 keeps 4.5:1 on its cards and 400 the 3:1
+   that icons need (LiferOS's --text-faint and Apple's systemGray). */
+.cf-kanban {
+  --color-stone-50: #f9f9fb;
+  --color-stone-100: #f2f2f5;
+  --color-stone-200: #e5e5ea;
+  --color-stone-300: #d1d1d6;
+  --color-stone-400: #8e8e93;
+  --color-stone-500: #6e6e73;
+  --color-stone-600: #636366;
+  --color-stone-700: #48484a;
+  --color-stone-800: #2c2c2e;
+  --color-stone-900: #1c1c1e;
+  --color-stone-950: #0b0b0d;
+}
+
+/* … and LiferOS's obsidian greys (dark), matching --bg-card / --bg-surface. */
+.dark .cf-kanban {
+  --color-stone-50: #f5f5f7;
+  --color-stone-100: #e5e5ea;
+  --color-stone-200: #c7c7cc;
+  --color-stone-300: #aeaeb2;
+  --color-stone-400: #a1a1a6;
+  --color-stone-500: #8a8a8f;
+  --color-stone-600: #545458;
+  --color-stone-700: #38383b;
+  --color-stone-800: #28282b;
+  --color-stone-900: #1c1c1e;
+  --color-stone-950: #0b0b0d;
+}
+
+/* The original's scrollbars (index.css). */
+.cf-kanban .board-scrollbar::-webkit-scrollbar {
+  height: 8px;
+}
+.cf-kanban .board-scrollbar::-webkit-scrollbar-track {
+  background: var(--color-stone-100);
+  border-radius: 9999px;
+}
+.cf-kanban .board-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--color-stone-300);
+  border-radius: 9999px;
+}
+.cf-kanban .board-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--color-stone-400);
+}
+.dark .cf-kanban .board-scrollbar::-webkit-scrollbar-track {
+  background: var(--color-stone-900);
+}
+.dark .cf-kanban .board-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--color-stone-700);
+}
+
+.cf-kanban .column-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+.cf-kanban .column-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.cf-kanban .column-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--color-stone-200);
+  border-radius: 9999px;
+}
+.dark .cf-kanban .column-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--color-stone-800);
+}
+
+/* The original used these without defining them (they came from AI Studio's
+   preview); small, calm versions so nothing pops in abruptly. */
+@keyframes cf-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.cf-kanban .animate-fadeIn,
+.cf-kanban .animate-in {
+  animation: cf-fade-in 0.18s ease-out;
+}
+
+/* ---- Board people (facepile) -------------------------------------------- */
+.bp {
+  --bp-ring: var(--bg-card);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.bp-pile {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+}
+
+.bp-face {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 0 2px var(--bp-ring);
+  transition: box-shadow var(--dur-fast) ease, transform 90ms ease;
+}
+
+.bp-face .person-avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 0.875rem;
+}
+
+.bp[data-size='small'] .bp-face .person-avatar {
+  width: 24px;
+  height: 24px;
+  font-size: 0.75rem;
+}
+
+.bp-face:active {
+  transform: scale(0.94);
+}
+
+.bp-face[data-active] {
+  box-shadow: 0 0 0 2px var(--bp-ring), 0 0 0 4px var(--accent-primary);
+}
+
+.bp-live {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #30d158;
+  box-shadow: 0 0 0 2px var(--bp-ring);
+}
+
+.bp-add {
+  margin-left: 6px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px dashed var(--border-medium);
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+
+.bp[data-size='small'] .bp-add {
+  width: 24px;
+  height: 24px;
+}
+
+.bp-add:hover {
+  color: var(--text-main);
+  border-style: solid;
+  background: rgba(var(--overlay-rgb), 0.05);
+}
+
+.bp-card {
+  position: absolute;
+  top: calc(100% + 8px);
+  width: 264px;
+  padding: 0.8rem 0.9rem;
+  z-index: 60;
+  text-align: left;
+  white-space: normal;
+  color: var(--text-main);
+}
+
+.bp-card__head {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+.bp-card .bp-card__avatar {
+  width: 38px;
+  height: 38px;
+  font-size: 1.1rem;
+}
+
+.bp-you {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.bp-card__row {
+  margin-top: 0.65rem;
+}
+
+.bp-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.bp-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-faint);
+}
+
+.bp-status[data-here] {
+  color: var(--accent-emerald);
+  font-weight: 600;
+}
+
+.bp-status[data-here] .bp-dot {
+  background: #30d158;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #30d158 25%, transparent);
+}
+
+.bp-card__activity {
+  margin-top: 0.3rem;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.bp-card__foot {
+  margin-top: 0.7rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.bp-private {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.bp-sync {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--text-faint);
+  cursor: help;
+}
+
+/* Someone else has this card open right now. */
+.card-viewers {
+  display: inline-flex;
+  align-items: center;
+}
+
+.card-viewers .person-avatar {
+  width: 18px;
+  height: 18px;
+  font-size: 0.625rem;
+  box-shadow: 0 0 0 1.5px var(--bg-card), 0 0 0 3px #30d158;
+}
+
+.card-viewers .person-avatar + .person-avatar {
+  margin-left: -5px;
+}
+
+/* "Showing X's cards" filter chip */
+.person-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 26px;
+  padding: 0 0.35rem 0 0.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--text-main);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.person-filter-chip .person-avatar {
+  width: 20px;
+  height: 20px;
+  font-size: 0.6875rem;
+}
+
+.person-filter-chip button {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(var(--overlay-rgb), 0.1);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+/* ---- Document embed ------------------------------------------------------ */
+.embed-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.embed-bar__row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.embed-bar__actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.embed-bar__sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 0.35rem;
+  background: var(--border-subtle);
+}
+
+.embed-bar__summary {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.embed-board-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 32px;
+  max-width: 420px;
+  padding: 0 0.65rem 0 0.55rem;
+  margin-left: -0.3rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease;
+}
+
+.embed-board-btn:hover,
+.embed-board-btn[aria-expanded='true'] {
+  background: rgba(var(--overlay-rgb), 0.06);
+}
+
+.embed-board-btn__title {
+  color: var(--text-main);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.embed-body {
+  position: relative;
+  overflow: hidden;
+}
+
+/* A tiny picture of each size in the size menu. */
+.embed-size-glyph {
+  position: relative;
+  width: 22px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  border: 1.5px solid currentColor;
+  opacity: 0.75;
+}
+
+.embed-size-glyph::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  border-radius: 1.5px;
+  background: currentColor;
+  opacity: 0.55;
+}
+
+.embed-size-glyph[data-size='small']::after { height: 3px; }
+.embed-size-glyph[data-size='medium']::after { height: 6px; }
+.embed-size-glyph[data-size='large']::after { height: 9px; }

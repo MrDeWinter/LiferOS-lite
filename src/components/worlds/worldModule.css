@@ -1,0 +1,449 @@
+/* A world as a module in a page: the page's own content surface, with the world's colour as its accent. */
+
+.world-module {
+  position: relative;
+  margin: 0.9rem 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md, 12px);
+  background: var(--bg-card, transparent);
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-main);
+  user-select: text;
+}
+
+.world-module-block[data-selected] .world-module {
+  outline: 2px solid var(--accent, var(--brand-green));
+  outline-offset: 2px;
+}
+
+.world-module__head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0.35rem 0.6rem 0.35rem 0.35rem;
+  border-bottom: 1px solid var(--border-subtle);
+  user-select: none;
+}
+
+.world-module__grip {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 24px;
+  border-radius: var(--radius-xs, 6px);
+  color: var(--text-faint);
+  cursor: grab;
+}
+
+.world-module__grip:hover {
+  background: rgba(var(--overlay-rgb), 0.07);
+}
+
+.world-module__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: hsl(var(--world-hue, 150) 55% 50%);
+  flex: none;
+}
+
+.world-module__world {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.world-module__what {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.world-module__era {
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: hsl(var(--world-hue, 150) 55% 50% / 0.14);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.world-module__spacer {
+  flex: 1;
+}
+
+.world-module__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.5rem;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.world-module__body {
+  position: relative;
+}
+
+.world-module__note {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  color: var(--text-secondary);
+}
+
+.world-module--missing .world-module__head strong {
+  font-weight: 600;
+}
+
+/* The map and the other drawn ones fill their height. */
+.world-module .world-mapblock,
+.world-module .world-map--block {
+  height: 100%;
+}
+
+.world-module__map > div:last-child > * {
+  height: 100%;
+}
+
+.world-module__mapbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.6rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.world-module__floors {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.world-module__floors button {
+  padding: 0.12rem 0.55rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.world-module__floors button[aria-pressed='true'] {
+  border-color: transparent;
+  background: hsl(var(--world-hue, 150) 55% 45%);
+  color: #fff;
+}
+
+/* At a glance. */
+.world-module__overview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.8rem 1rem 1rem;
+}
+
+.world-module__line {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.world-module__counts {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.world-module__type h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.world-module__type h4 > span:last-child {
+  color: var(--text-faint);
+  font-weight: 400;
+}
+
+.world-module__faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.world-module__face {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 200px;
+  padding: 0.15rem 0.55rem 0.15rem 0.2rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.world-module__face span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.world-module__face:hover,
+.world-module__tile:hover,
+.world-module__chapters button:hover {
+  background: var(--bg-card-hover);
+}
+
+.world-module__more {
+  color: var(--text-faint);
+  font-size: 0.75rem;
+}
+
+/* The gallery. */
+.world-module__gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.8rem 1rem 1rem;
+}
+
+.world-module__search {
+  max-width: 280px;
+}
+
+.world-module__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.5rem;
+}
+
+.world-module__tile {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm, 8px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.world-module__tiletext {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.world-module__tiletext strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.world-module__tiletype {
+  color: var(--text-faint);
+  font-size: 0.75rem;
+}
+
+.world-module__tileline {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+/* One card. */
+.world-module__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem 1rem;
+}
+
+.world-module__card header {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+}
+
+.world-module__card h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.15rem;
+}
+
+.world-module__cardpic {
+  width: 72px;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--radius-sm, 8px);
+  object-fit: cover;
+}
+
+.world-module__aka {
+  margin: 0.25rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.world-module__facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.2rem 0.9rem;
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+.world-module__facts dt {
+  color: var(--text-secondary);
+}
+
+.world-module__facts dd {
+  margin: 0;
+}
+
+.world-module__ref {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: hsl(var(--world-hue, 150) 55% 50%);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.world-module__text p {
+  margin: 0 0 0.6em;
+}
+
+.world-module__text a[data-card] {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: hsl(var(--world-hue, 150) 55% 50%);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.world-module__text img {
+  max-width: 100%;
+  border-radius: var(--radius-sm, 8px);
+}
+
+.world-module__text [data-spoiler='blur'] {
+  filter: blur(5px);
+  transition: filter 0.2s ease;
+}
+
+.world-module__text [data-spoiler='blur']:hover {
+  filter: none;
+}
+
+/* A card opened beside what's shown. */
+.world-module__peek {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 6;
+  width: min(360px, calc(100% - 16px));
+  max-height: calc(100% - 16px);
+  min-height: 120px;
+  overflow: auto;
+  border-radius: var(--radius-md, 12px);
+}
+
+.world-module__peekhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.4rem 0.4rem 0 0.6rem;
+}
+
+.world-module[data-show='overview'] .world-module__body,
+.world-module[data-show='cards'] .world-module__body,
+.world-module[data-show='card'] .world-module__body,
+.world-module[data-show='story'] .world-module__body {
+  min-height: 140px;
+}
+
+/* A story. */
+.world-module__story {
+  padding: 0.8rem 1rem 1rem;
+}
+
+.world-module__story .world-module__mapbar {
+  margin: -0.8rem -1rem 0.8rem;
+}
+
+.world-module__storyhome {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.world-module__storyhome h3,
+.world-module__chaptertitle {
+  margin: 0 0 0.3rem;
+  font-size: 1.1rem;
+}
+
+.world-module__chapters {
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.world-module__chapters button {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  border: 0;
+  border-radius: var(--radius-sm, 8px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.world-module__words {
+  color: var(--text-faint);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.world-module__graph > * {
+  height: 100%;
+}
+
+@media print {
+  .world-module__head button,
+  .world-module__grip,
+  .world-map__blockbar {
+    display: none !important;
+  }
+}
+
+/* Room for a card opened beside a short presentation. */
+.world-module__body[data-peek] {
+  min-height: 420px;
+}

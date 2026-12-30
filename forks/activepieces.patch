@@ -1,0 +1,504 @@
+diff --git a/LIFEROS.md b/LIFEROS.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..65e34134f03e0168ba4830f9c978a416b679517b
+--- /dev/null
++++ b/LIFEROS.md
+@@ -0,0 +1,86 @@
++# Activepieces Automation Studio — LiferOS fork
++
++This directory is a source-level fork of [activepieces/activepieces](https://github.com/activepieces/activepieces). It was cloned at upstream commit `7e08a33` on 30 September 2026, and the original repository is kept as the `upstream` git remote. It replaced n8n as LiferOS's automation studio, because n8n's Sustainable Use License can't ship in LiferOS's MIT open-source release.
++
++## Licence rules
++
++- The Activepieces **core is MIT**. LiferOS runs the **community edition** exactly as upstream ships it.
++- Everything under `packages/ee/` and `packages/server/api/src/app/ee/` is under Activepieces' **commercial licence**. LiferOS never enables a paid feature, never sets a licence key, and never builds LiferOS features on code in those folders. Some community-edition code imports helpers from them, as it does upstream; that's expected.
++- Keep `LICENSE` as it is.
++
++## What the free edition gives LiferOS
++
++These come from `packages/core/shared/src/lib/ee/billing/index.ts` → `OPEN_SOURCE_PLAN`:
++
++- **No limit on active flows or runs.**
++- The flow builder, 700+ MIT pieces (connectors), tables, webhooks, schedules, approvals (`packages/pieces/core/approval`), and the **MCP server** (`packages/server/api/src/app/mcp`, not gated in this edition).
++- **Switched off:** Activepieces' own AI agents and chat, API keys, embedding SDK, projects/roles, custom branding, audit logs. AI work belongs to The Business (Paperclip) anyway.
++
++## How LiferOS runs it
++
++`vite-plugins/activepieces.mjs` starts it on demand as a background service. The processes (API, worker, engine, web) keep running across LiferOS restarts.
++
++| Setting | Value | Why |
++|---|---|---|
++| API port | 3200 (`AP_PORT`) | Theia owns 3000 and Paperclip 3100 |
++| Web (builder) | http://localhost:4200 | Activepieces' own dev server |
++| Database / queue | Embedded PGLite + in-memory queue | No Docker, Postgres or Redis needed |
++| Data folder | `~/.liferos/activepieces/config` (database), `cache`, `worker-cache` | Outside the repo, so personal flows and connection secrets can't be published |
++| Sign-in secret | Generated once into `~/.liferos/activepieces/secrets.env` (`AP_JWT_SECRET`) | Otherwise `.env.dev` supplies its shared dev secret |
++| Encryption key | **Not** set by LiferOS | Activepieces generates it on first start and stores it in `config/settings.json`; overriding it would make saved connections unreadable |
++| Accounts | `~/.liferos/activepieces/accounts.json` (generated passwords) | Automatic sign-in; see "Signing in" below |
++| Network | API and builder bound to `127.0.0.1` | Reachable from this computer only |
++| Log | `~/.liferos/activepieces/server.log` | Outside the repo |
++| Pieces | Synced from the official catalogue (`AP_PIECES_SYNC_MODE=OFFICIAL_AUTO`); 763 connectors on first start | The "only shows AP_DEV_PIECES" warning in dev mode is out of date — the full catalogue is served |
++| Embedding | `AP_ALLOWED_EMBED_ORIGINS` = LiferOS's dev origins | The API's `frame-ancestors` header otherwise allows only itself |
++| Telemetry, queue admin page | Off | Privacy; the queue page's default login is admin/admin |
++
++Everything is passed as environment variables from the launcher. `.env.dev` is left as upstream has it; dotenv doesn't override variables that are already set.
++
++### Pitfalls found on the first start (Windows)
++
++- **Turbo strict env mode.** Upstream's `turbo.json` passes only a short allowlist of variables to its tasks, so every LiferOS setting was silently dropped and `.env.dev` won: port 3000, a database inside the repo (`dev/config`), the shared dev secret. The launcher runs turbo with `--env-mode=loose`.
++- **No shell, no window.** Starting it as `npx turbo …` through `cmd.exe` as a detached process died without writing a line. The launcher runs `node node_modules/turbo/bin/turbo` directly, as the Paperclip launcher does, through `vite-plugins/background.mjs`: on Windows it gets one hidden console that turbo and everything it starts share (a detached process has none, so each of its console programs opened a visible window, and closing one stopped Automation). The lock names the runner process (`background-runner.mjs`), which lives exactly as long as Activepieces.
++- **One copy per machine.** Several LiferOS dev servers can run at once, and each loads the launcher. Two copies then fought over the ports, and the second one's web server silently moved to another port. A launch now takes `~/.liferos/activepieces/launch.lock` (exclusive create, holding the launched process id), and nothing starts while that process is alive or ports 3200/4200 are taken. A LiferOS only signs people in to an Activepieces it launched from its own data folder (`ours()` in the launcher: its lock is live) or one named on purpose (`ACTIVEPIECES_PORT`, the tests' stand-in). Otherwise a test LiferOS with its own data folder would take the person's running Activepieces for its own and try its accounts there (it did once, on 2026-10-06; the sign-up was refused and nothing changed); now it says Automation was started by another LiferOS.
++- **Worker sign-in token.** `.env.dev` ships `AP_WORKER_TOKEN` signed with the shared dev secret, which our own `AP_JWT_SECRET` rejects ("Socket.IO connection error: Authentication error"), and then no flow would ever run. The launcher issues a worker token signed with our secret at each start.
++- **`/api/v1/health` is always 503 in this mode.** In the default all-in-one container type it waits for `markWorkerHealthy()`, which nothing calls. The launcher's readiness check uses `/api/v1/flags` instead, both directly and through the builder's proxy.
++- **The worker needs `AP_PORT` too.** It finds the API through `AP_PORT`, so it only connects when the variable actually reaches it. A few "Socket.IO connection error" lines while the API is still booting are normal.
++- **Stopping it.** Stop every process whose command line contains `core\activepieces`, including the bundled `memurai.exe` (Redis for Windows, used by the in-memory queue).
++
++Prerequisites (installed globally once): Node 22.15+ or 24, `bun`, and `deno` (via `npm install -g bun deno`). Then `bun install` in this folder.
++
++## Changes to upstream files
++
++Keep this list short, so upstream updates merge cleanly.
++
++1. `packages/web/vite.config.mts`: the web dev server's API proxy target comes from `AP_API_PROXY_TARGET` instead of the hard-coded `http://127.0.0.1:3000`. It still defaults to upstream's value.
++2. `packages/web/vite.config.mts`: `AP_SKIP_TYPECHECK=true` turns off the dev type-checker (vite-plugin-checker). Its full-screen overlay blocked the builder and the sign-in form on the first start, because of one type error in upstream's own code at `7e08a33` (`src/components/prompt-kit/markdown.tsx:304`, harmless at runtime). The LiferOS launcher sets the flag. Run without it when editing the fork, to see type errors again.
++3. `packages/server/api/src/app/database/seeds/dev-seeds.ts`: `AP_SKIP_DEV_SEED=true` skips the dev-mode seed account `dev@ap.com` / `12345678`. Otherwise it becomes the owner of every fresh instance with a publicly known password.
++4. `packages/server/api/src/main.ts`: the API listens on `AP_LISTEN_HOST` (LiferOS: `127.0.0.1`) instead of the hard-coded `::` (all networks).
++5. `packages/web/vite.config.mts`: the builder's dev server listens on `AP_WEB_HOST` (LiferOS: `127.0.0.1`) instead of `0.0.0.0`.
++6. `VITE_LIFEROS=true` (`packages/web/src/lib/liferos.ts`) makes the builder show only what this edition can do, so nobody meets a crowned feature they can't use. The platform admin sidebar (`app/components/sidebar/platform/index.tsx`) leaves out every locked item and sub-item (`withoutLocked`), and Projects, Users and AI Center, which LiferOS looks after itself (each person's account and project; AI goes through The Business). Platform admin opens on General instead of Projects (`primary-rail`, `platform-routes.tsx`). The rail has no New project button, project settings have no Environment tab while environments are locked, and the Pieces page has no Customize Selector while it's locked. The pages themselves are untouched.
++
++Every change is an opt-in switch that defaults to upstream's behaviour.
++
++## Signing in (automatic)
++
++Nobody signs in to Activepieces by hand. Each LiferOS person gets their own Activepieces account and private personal project:
++
++1. The Automation wing asks `GET /api/liferos/activepieces/session?user=<LiferOS role>&name=<display name>`. This is only answered for requests from this computer, because it returns a working sign-in.
++2. The launcher keeps the accounts in `~/.liferos/activepieces/accounts.json`: email `<role>@liferos.local` and a generated 32-character password, never in the code.
++3. **The owner (`author`) signs up first** and owns the instance (platform ADMIN).
++4. **Everyone else is invited by the owner** (a platform invitation accepted with its token), then signs up. Activepieces' sign-up therefore never has to be open to anyone who can reach it.
++5. It signs in and returns Activepieces' own sign-in response. The wing loads the builder at `/authenticate?response=…`, an MIT route Activepieces uses for federated login, which saves the session and opens the person's automations.
++
++**Resetting (before the official setup):** `npm run activepieces:reset` shows what would be deleted; `npm run activepieces:reset -- --yes` stops Activepieces and deletes its database, the accounts, the generated secrets and the log. The downloaded connector cache is kept. Accounts are created again on the next visit. Display names are set when an account is created. Renaming a user through Activepieces' API is a paid-edition endpoint, so LiferOS doesn't sync later name changes.
++
++Activepieces' own "Add Members", projects and roles screens are paid features, and LiferOS leaves them out of the builder (change 6). Sharing automations between people will be handled by LiferOS, as planned.
++
++Verified on 30 September 2026 in Chrome: opening the wing on a fresh database started Activepieces, created the owner and landed on the owner's project with no sign-in page. Two other profiles were provisioned by invitation, each with its own project. The only failing request in the builder is `GET /api/v1/platform-billing/info` (404), the paid edition's billing endpoint, which the builder tolerates.
++
++## Planned LiferOS work
++
++- **Native mount.** Draw the builder natively inside the Automation wing (as Paperclip's board is) and skin it from LiferOS, instead of showing Activepieces' own web app.
++- **Custom pieces.** A LiferOS piece (CRM triggers and actions), plus Whop, Evolution API, Prospeo, Snov.io, Jev, and a "Hand to The Business" step that passes AI work to a Paperclip agent and waits for the result.
++- **Hide AI pieces.** Hide Activepieces' built-in AI pieces, so AI work always goes through The Business.
++- **Sharing.** Automation sharing handled by LiferOS: the master copy lives in the LiferOS store with its sharing list and is synced into each person's instance.
+diff --git a/packages/server/api/src/app/database/seeds/dev-seeds.ts b/packages/server/api/src/app/database/seeds/dev-seeds.ts
+index a88fcc242e314a13b299975225a9038241ddaac7..637ac0aa10e0890cafb2b4b8f9c630ac02f48951 100644
+--- a/packages/server/api/src/app/database/seeds/dev-seeds.ts
++++ b/packages/server/api/src/app/database/seeds/dev-seeds.ts
+@@ -53,6 +53,13 @@ const seedDevData = async (): Promise<void> => {
+         return
+     }
+ 
++    // LiferOS fork: AP_SKIP_DEV_SEED=true skips the dev@ap.com / 12345678 owner
++    // account. LiferOS creates its own accounts (see LIFEROS.md).
++    if (process.env.AP_SKIP_DEV_SEED === 'true') {
++        log.info('[devSeeds#seedDevData] Skipping, AP_SKIP_DEV_SEED is set')
++        return
++    }
++
+     if (await devDataAlreadySeeded()) {
+         log.info('[devSeeds#seedDevData] Skipping, already seeded')
+         return
+diff --git a/packages/server/api/src/main.ts b/packages/server/api/src/main.ts
+index 1142d0910850e347b769607e71ec07e28102027a..117362b078f0e2c41acb6a93115960bcfa797fc9 100644
+--- a/packages/server/api/src/main.ts
++++ b/packages/server/api/src/main.ts
+@@ -12,7 +12,8 @@ const start = async (app: FastifyInstance): Promise<void> => {
+     try {
+         const port = Number(system.get(AppSystemProp.PORT))
+         await app.listen({
+-            host: '::',
++            // LiferOS fork: AP_LISTEN_HOST=127.0.0.1 keeps the API on this computer.
++            host: process.env.AP_LISTEN_HOST ?? '::',
+             port,
+         })
+         if (system.isApp()) {
+diff --git a/packages/web/src/app/components/primary-rail/index.tsx b/packages/web/src/app/components/primary-rail/index.tsx
+index 24d69aeca8748a5892c60c87996346de90eca962..e64cfd1c8599087e6d679a4b0bd1040ef9dc71d5 100644
+--- a/packages/web/src/app/components/primary-rail/index.tsx
++++ b/packages/web/src/app/components/primary-rail/index.tsx
+@@ -67,6 +67,7 @@ import { flagsHooks } from '@/hooks/flags-hooks';
+ import { platformHooks } from '@/hooks/platform-hooks';
+ import { userHooks } from '@/hooks/user-hooks';
+ import { authenticationSession } from '@/lib/authentication-session';
++import { LIFEROS, LIFEROS_PLATFORM_HOME } from '@/lib/liferos';
+ import { cn } from '@/lib/utils';
+ 
+ import { AccountSettingsDialog } from '../account-settings';
+@@ -338,7 +339,7 @@ function RailPlatformAdminButton({ collapsed }: { collapsed: boolean }) {
+       />
+       <RailNavButton
+         collapsed={collapsed}
+-        to="/platform/projects"
++        to={LIFEROS ? LIFEROS_PLATFORM_HOME : '/platform/projects'}
+         icon={Shield}
+         label={t('Platform Admin')}
+         isActive={({ pathname }) => pathname.startsWith('/platform')}
+@@ -402,7 +403,9 @@ function RailPinnedProjects({ collapsed }: { collapsed: boolean }) {
+   const { data: currentUser } = userHooks.useCurrentUser();
+   const location = useLocation();
+   const navigate = useNavigate();
++  // LiferOS fork: LiferOS gives each person their own project (lib/liferos.ts).
+   const showCreateProject =
++    !LIFEROS &&
+     platform.plan.billedTeamProjectsLimit !== 0 &&
+     currentUser?.platformRole === PlatformRole.ADMIN;
+   const [sort, setSort] = useState<PinnedSort>(() =>
+diff --git a/packages/web/src/app/components/project-layout/project-dashboard-page-header.tsx b/packages/web/src/app/components/project-layout/project-dashboard-page-header.tsx
+index e2c7eb6fa749f029ef622b517efd09528da3d721..c185b8c610442d14d973506c3e59472b2c47b5ce 100644
+--- a/packages/web/src/app/components/project-layout/project-dashboard-page-header.tsx
++++ b/packages/web/src/app/components/project-layout/project-dashboard-page-header.tsx
+@@ -25,6 +25,7 @@ import { InviteUserDialog, projectMembersHooks } from '@/features/members';
+ import { getProjectName, projectCollectionUtils } from '@/features/projects';
+ import { ApProjectDisplay } from '@/features/projects/components/ap-project-display';
+ import { useAuthorization } from '@/hooks/authorization-hooks';
++import { LIFEROS } from '@/lib/liferos';
+ import { flagsHooks } from '@/hooks/flags-hooks';
+ import { platformHooks } from '@/hooks/platform-hooks';
+ import { userHooks } from '@/hooks/user-hooks';
+@@ -75,8 +76,9 @@ export const ProjectDashboardPageHeader = ({
+     project.type === ProjectType.TEAM &&
+     platform.plan.projectRolesEnabled;
+   const userCanInviteToPlatform = user?.platformRole === PlatformRole.ADMIN;
++  // LiferOS fork: LiferOS makes each person's account itself (lib/liferos.ts).
+   const showInviteUserButton =
+-    userCanInviteToProject || userCanInviteToPlatform;
++    !LIFEROS && (userCanInviteToProject || userCanInviteToPlatform);
+   const isProjectPage = location.pathname.includes('/projects/');
+ 
+   const hasGeneralSettings =
+diff --git a/packages/web/src/app/components/project-settings/index.tsx b/packages/web/src/app/components/project-settings/index.tsx
+index 08c4d7d9cc179662856038f65762682189663bc0..c7cdfe940737159130f37d2a61d3e017cb33aa2c 100644
+--- a/packages/web/src/app/components/project-settings/index.tsx
++++ b/packages/web/src/app/components/project-settings/index.tsx
+@@ -18,6 +18,7 @@ import { flagsHooks } from '@/hooks/flags-hooks';
+ import { platformHooks } from '@/hooks/platform-hooks';
+ import { userHooks } from '@/hooks/user-hooks';
+ import { api } from '@/lib/api';
++import { LIFEROS } from '@/lib/liferos';
+ import { cn } from '@/lib/utils';
+ 
+ import { ProjectAvatar } from '../project-avatar';
+@@ -145,7 +146,10 @@ export function ProjectSettingsDialog({
+       id: 'environment' as TabId,
+       label: t('Environment'),
+       icon: <GitBranch className="w-4 h-4" />,
+-      disabled: !checkAccess(Permission.READ_PROJECT_RELEASE),
++      // LiferOS fork: environments are a paid feature (lib/liferos.ts).
++      disabled:
++        !checkAccess(Permission.READ_PROJECT_RELEASE) ||
++        (LIFEROS && !platform.plan.environmentsEnabled),
+     },
+   ].filter((tab) => !tab.disabled);
+ 
+diff --git a/packages/web/src/app/components/sidebar/platform/index.tsx b/packages/web/src/app/components/sidebar/platform/index.tsx
+index 785b99a308a1d390e941372db8aeb470738d0e26..05b40fc90207be2ecf1c77f5a6ff4fb93da576ae 100644
+--- a/packages/web/src/app/components/sidebar/platform/index.tsx
++++ b/packages/web/src/app/components/sidebar/platform/index.tsx
+@@ -41,6 +41,11 @@ import { PLATFORM_FEATURES } from '@/features/billing';
+ import { useAuthorization } from '@/hooks/authorization-hooks';
+ import { flagsHooks } from '@/hooks/flags-hooks';
+ import { platformHooks } from '@/hooks/platform-hooks';
++import {
++  LIFEROS,
++  LIFEROS_HIDDEN_PLATFORM_PAGES,
++  withoutLocked,
++} from '@/lib/liferos';
+ import { determineDefaultRoute } from '@/lib/route-utils';
+ import { cn } from '@/lib/utils';
+ 
+@@ -286,6 +291,19 @@ export function PlatformSidebar() {
+       ],
+     },
+   ];
++  // LiferOS fork: only what this edition can do, without what LiferOS looks after itself (lib/liferos.ts).
++  const shownGroups = LIFEROS
++    ? groups
++        .map((group) => ({
++          ...group,
++          items: withoutLocked(
++            group.items.filter(
++              (item) => !LIFEROS_HIDDEN_PLATFORM_PAGES.includes(item.to),
++            ),
++          ),
++        }))
++        .filter((group) => group.items.length > 0)
++    : groups;
+ 
+   return (
+     <Sidebar className="border-r-0!">
+@@ -311,7 +329,7 @@ export function PlatformSidebar() {
+           showGradient
+           gradientClassName="h-12"
+         >
+-          {groups.map((group, idx) => (
++          {shownGroups.map((group, idx) => (
+             <SidebarGroup
+               key={group.label}
+               className={cn(
+diff --git a/packages/web/src/app/routes/platform-routes.tsx b/packages/web/src/app/routes/platform-routes.tsx
+index dc60785d8954017d25b95511c2527156ded1428b..219f64b04736a097b185ce647693028af7849c02 100644
+--- a/packages/web/src/app/routes/platform-routes.tsx
++++ b/packages/web/src/app/routes/platform-routes.tsx
+@@ -4,6 +4,7 @@ import { Navigate } from 'react-router-dom';
+ import { PageTitle } from '@/app/components/page-title';
+ import { RouteLoadingBar } from '@/components/custom/route-loading-bar';
+ import { Error, Success } from '@/features/billing';
++import { LIFEROS, LIFEROS_PLATFORM_HOME } from '@/lib/liferos';
+ 
+ import { PlatformLayout } from '../components/platform-layout';
+ 
+@@ -107,7 +108,7 @@ export const platformRoutes = [
+     element: (
+       <PlatformLayout>
+         <PageTitle title="Platform">
+-          <Navigate to="/platform/projects" />
++          <Navigate to={LIFEROS ? LIFEROS_PLATFORM_HOME : '/platform/projects'} />
+         </PageTitle>
+       </PlatformLayout>
+     ),
+diff --git a/packages/web/src/app/routes/platform/setup/general/appearance-section.tsx b/packages/web/src/app/routes/platform/setup/general/appearance-section.tsx
+index 71807f04e0c706a6e562f6b12b9071c465e0aeb1..707f6e5442c728cfcfa3cb7b118d70e8ef7ef94b 100644
+--- a/packages/web/src/app/routes/platform/setup/general/appearance-section.tsx
++++ b/packages/web/src/app/routes/platform/setup/general/appearance-section.tsx
+@@ -24,12 +24,15 @@ import { Input } from '@/components/ui/input';
+ import { Label } from '@/components/ui/label';
+ import { Switch } from '@/components/ui/switch';
+ import { flagsHooks } from '@/hooks/flags-hooks';
++import { LIFEROS } from '@/lib/liferos';
+ import { platformHooks } from '@/hooks/platform-hooks';
+ 
+ export const AppearanceSection = () => {
+   const { platform } = platformHooks.useCurrentPlatform();
+   const branding = flagsHooks.useWebsiteBranding();
+   const brandingLocked = !platform.plan.customAppearanceEnabled;
++  // LiferOS fork: branding is a paid feature; its fields aren't shown (lib/liferos.ts).
++  const hideBranding = LIFEROS && brandingLocked;
+ 
+   const form = useForm<PlatformAppearanceSchema>({
+     defaultValues: {
+@@ -119,7 +122,7 @@ export const AppearanceSection = () => {
+               )}
+             />
+ 
+-            {brandingLocked && (
++            {brandingLocked && !hideBranding && (
+               <FeatureBanner
+                 message={t(
+                   'Your logo, colors and favicon are part of custom branding.',
+@@ -127,6 +130,8 @@ export const AppearanceSection = () => {
+               />
+             )}
+ 
++            {!hideBranding && (
++            <>
+             <div className="grid space-y-2">
+               <Label htmlFor="logoFile">{t('Logo')}</Label>
+               <Input
+@@ -206,6 +211,8 @@ export const AppearanceSection = () => {
+                 </FormItem>
+               )}
+             />
++            </>
++            )}
+ 
+             {form.watch('customThemeColors') && !brandingLocked && (
+               <div className="grid grid-cols-3 gap-4">
+diff --git a/packages/web/src/app/routes/platform/setup/pieces/index.tsx b/packages/web/src/app/routes/platform/setup/pieces/index.tsx
+index c1df3d100e4a2ab39f26a2310e11647345ba9362..352d4fb75fe57a6b4b6d30bc7a9c5ab18b30643c 100644
+--- a/packages/web/src/app/routes/platform/setup/pieces/index.tsx
++++ b/packages/web/src/app/routes/platform/setup/pieces/index.tsx
+@@ -38,6 +38,7 @@ import {
+ } from '@/features/pieces';
+ import { platformHooks } from '@/hooks/platform-hooks';
+ import { api } from '@/lib/api';
++import { LIFEROS } from '@/lib/liferos';
+ 
+ export const PiecesListTab = () => {
+   const { platform } = platformHooks.useCurrentPlatform();
+@@ -207,7 +208,15 @@ export const PiecesListTab = () => {
+         errorStateEntity={t('pieces')}
+         onRetry={refetchPieces}
+         toolbarButtons={[
+-          <CustomizeSelectorDialog key="customize" isEnabled={isEnabled} />,
++          // LiferOS fork: customising the selector is a paid feature (lib/liferos.ts).
++          ...(LIFEROS && !isEnabled
++            ? []
++            : [
++                <CustomizeSelectorDialog
++                  key="customize"
++                  isEnabled={isEnabled}
++                />,
++              ]),
+           <DownloadPiecesReportButton key="download-report" />,
+           <SyncPiecesButton key="sync" />,
+           <InstallPieceDialog
+diff --git a/packages/web/src/lib/liferos.ts b/packages/web/src/lib/liferos.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..bfeffe2499e20172947beafc5902c3185752f8d2
+--- /dev/null
++++ b/packages/web/src/lib/liferos.ts
+@@ -0,0 +1,40 @@
++/**
++ * LiferOS fork (see LIFEROS.md): with VITE_LIFEROS=true, set by LiferOS's launcher, the builder shows only what this
++ * edition can do. Paid features that would carry a crown are left out, and so are the screens LiferOS looks after
++ * itself: each person's account and project (Projects, Users) and AI (AI Center: AI in LiferOS goes through The
++ * Business). Off by default, so the app is as upstream ships it.
++ */
++export const LIFEROS = import.meta.env.VITE_LIFEROS === 'true';
++
++/** Platform admin pages LiferOS doesn't show. */
++export const LIFEROS_HIDDEN_PLATFORM_PAGES = [
++  '/platform/projects',
++  '/platform/users',
++  '/platform/ai',
++];
++
++/** Where Platform admin opens in LiferOS (its usual first page, Projects, isn't shown). */
++export const LIFEROS_PLATFORM_HOME = '/platform/general';
++
++type Lockable = {
++  to: string;
++  locked?: boolean;
++  subItems?: { to: string; locked?: boolean }[];
++};
++
++/**
++ * Sidebar items without the locked ones: a locked item goes, and so do locked sub-items. An item left with only its
++ * own page as a sub-item becomes a plain link.
++ */
++export function withoutLocked<T extends Lockable>(items: T[]): T[] {
++  return items.flatMap((item) => {
++    if (item.locked) return [];
++    if (!item.subItems) return [item];
++    const subItems = item.subItems.filter((sub) => !sub.locked);
++    if (subItems.length === 0) return [];
++    if (subItems.length === 1 && subItems[0].to === item.to) {
++      return [{ ...item, subItems: undefined }];
++    }
++    return [{ ...item, subItems }];
++  });
++}
+diff --git a/packages/web/vite.config.mts b/packages/web/vite.config.mts
+index a6a9d615cf807e63cd538c69aeaa2bdf689f33af..5eb1db74716c08c4dfff1323ae86b08c88743d10 100644
+--- a/packages/web/vite.config.mts
++++ b/packages/web/vite.config.mts
+@@ -14,6 +14,9 @@ export default defineConfig(({ command, mode }) => {
+ 
+   const AP_TITLE = 'Activepieces';
+   const AP_FAVICON = 'https://activepieces.com/favicon.ico';
++  // LiferOS fork: the API port is configurable (LiferOS runs it on 3200 because
++  // Theia owns 3000). Defaults to upstream's 3000 when unset.
++  const API_TARGET = process.env.AP_API_PROXY_TARGET ?? 'http://127.0.0.1:3000';
+ 
+   return {
+     root: __dirname,
+@@ -22,7 +25,7 @@ export default defineConfig(({ command, mode }) => {
+       // allowedHosts: ['wozcsvaint.loclx.io'],
+       proxy: {
+         '/api': {
+-          target: 'http://127.0.0.1:3000',
++          target: API_TARGET,
+           secure: false,
+           changeOrigin: true,
+           headers: {
+@@ -31,12 +34,12 @@ export default defineConfig(({ command, mode }) => {
+           ws: true,
+         },
+         '/ingest': {
+-          target: 'http://127.0.0.1:3000',
++          target: API_TARGET,
+           secure: false,
+           changeOrigin: true,
+         },
+         '^/mcp(/|$)': {
+-          target: 'http://127.0.0.1:3000',
++          target: API_TARGET,
+           secure: false,
+           changeOrigin: true,
+           headers: {
+@@ -45,7 +48,7 @@ export default defineConfig(({ command, mode }) => {
+           rewrite: (p: string) => p,
+         },
+         '/.well-known': {
+-          target: 'http://127.0.0.1:3000',
++          target: API_TARGET,
+           secure: false,
+           changeOrigin: true,
+           headers: {
+@@ -53,7 +56,7 @@ export default defineConfig(({ command, mode }) => {
+           },
+         },
+         '/register': {
+-          target: 'http://127.0.0.1:3000',
++          target: API_TARGET,
+           secure: false,
+           changeOrigin: true,
+           headers: {
+@@ -61,7 +64,7 @@ export default defineConfig(({ command, mode }) => {
+           },
+         },
+         '/authorize': {
+-          target: 'http://127.0.0.1:3000',
++          target: API_TARGET,
+           secure: false,
+           changeOrigin: true,
+           headers: {
+@@ -69,7 +72,7 @@ export default defineConfig(({ command, mode }) => {
+           },
+         },
+         '/token': {
+-          target: 'http://127.0.0.1:3000',
++          target: API_TARGET,
+           secure: false,
+           changeOrigin: true,
+           headers: {
+@@ -77,7 +80,7 @@ export default defineConfig(({ command, mode }) => {
+           },
+         },
+         '/revoke': {
+-          target: 'http://127.0.0.1:3000',
++          target: API_TARGET,
+           secure: false,
+           changeOrigin: true,
+           headers: {
+@@ -85,7 +88,7 @@ export default defineConfig(({ command, mode }) => {
+           },
+         },
+         '/userinfo': {
+-          target: 'http://127.0.0.1:3000',
++          target: API_TARGET,
+           secure: false,
+           changeOrigin: true,
+           headers: {
+@@ -94,7 +97,8 @@ export default defineConfig(({ command, mode }) => {
+         },
+       },
+       port: 4200,
+-      host: '0.0.0.0',
++      // LiferOS fork: AP_WEB_HOST=127.0.0.1 keeps the builder on this computer.
++      host: process.env.AP_WEB_HOST ?? '0.0.0.0',
+     },
+ 
+     preview: {
+@@ -148,7 +152,10 @@ export default defineConfig(({ command, mode }) => {
+         title: AP_TITLE,
+         icon: AP_FAVICON,
+       }),
+-      ...(isDev
++      // LiferOS fork: AP_SKIP_TYPECHECK=true turns the dev type-checker off. Its
++      // full-screen overlay blocks the builder whenever upstream code has a type
++      // error, and LiferOS only runs the builder (see LIFEROS.md).
++      ...(isDev && process.env.AP_SKIP_TYPECHECK !== 'true'
+         ? [
+             checker({
+               typescript: {

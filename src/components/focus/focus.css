@@ -1,0 +1,332 @@
+/*
+ * The focus clock in the top bar and its panel (FocusClock.tsx). Work wears Dexterity's colour (it grows Focus),
+ * Deep focus LiferOS's accent; a distraction in front during Deep focus turns the clock red for as long as it lasts.
+ */
+
+.focus-clock {
+  position: relative;
+}
+
+.focus-clock__dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  box-shadow: 0 0 0 2px var(--bg-app, transparent);
+}
+
+.focus-pill {
+  --focus-color: var(--attr-dexterity);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 32px;
+  padding: 0 0.75rem 0 0.6rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid color-mix(in srgb, var(--focus-color) 45%, transparent);
+  background: color-mix(in srgb, var(--focus-color) 14%, transparent);
+  color: var(--text-main);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+
+.focus-pill svg {
+  color: var(--focus-color);
+}
+
+.focus-pill[data-kind='deep'] {
+  --focus-color: var(--accent-primary);
+}
+
+.focus-pill[data-paused] {
+  --focus-color: var(--text-muted);
+}
+
+.focus-pill[data-nudge] {
+  --focus-color: var(--attr-vitality);
+  animation: focus-nudge 0.9s ease-in-out 2;
+}
+
+.focus-pill:hover {
+  background: color-mix(in srgb, var(--focus-color) 22%, transparent);
+}
+
+@keyframes focus-nudge {
+  50% {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--attr-vitality) 25%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus-pill[data-nudge] {
+    animation: none;
+  }
+}
+
+.focus-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: var(--z-menu);
+  width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.9rem 1rem 0.85rem;
+}
+
+.focus-panel__head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.focus-panel__title {
+  font-size: 0.9375rem;
+  font-weight: 650;
+  color: var(--text-main);
+}
+
+.focus-panel__badge {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--attr-dexterity);
+}
+
+.focus-panel__badge[data-kind='deep'] {
+  background: var(--accent-primary);
+}
+
+.focus-panel__note,
+.focus-panel__privacy {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.focus-panel__privacy {
+  color: var(--text-muted);
+}
+
+.focus-panel__lengths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.focus-chip {
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: rgba(var(--overlay-rgb), 0.04);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.focus-chip[aria-pressed='true'] {
+  border-color: var(--accent-primary);
+  background: color-mix(in srgb, var(--accent-primary) 16%, transparent);
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.focus-panel__start {
+  justify-content: center;
+}
+
+.focus-panel__time {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-main);
+}
+
+.focus-panel__time-sub {
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.focus-panel__meter {
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(var(--overlay-rgb), 0.08);
+  overflow: hidden;
+}
+
+.focus-panel__meter span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--attr-dexterity);
+}
+
+.focus-panel__meter span[data-kind='deep'] {
+  background: var(--accent-primary);
+}
+
+.focus-panel__nudge {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.6rem;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--attr-vitality) 14%, transparent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.focus-panel__nudge svg {
+  flex-shrink: 0;
+  color: var(--attr-vitality);
+}
+
+.focus-panel__now {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.focus-panel__now strong {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.focus-panel__kind {
+  margin-left: 0.25rem;
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.focus-panel__sofar {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.focus-panel__sofar li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.focus-panel__sofar strong {
+  font-weight: 650;
+  color: var(--text-main);
+}
+
+.focus-panel__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.focus-panel__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  color: var(--text-main);
+}
+
+.focus-panel__clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--accent-emerald) 16%, transparent);
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: var(--text-main);
+}
+
+.focus-panel__clear svg {
+  color: var(--accent-emerald);
+}
+
+.focus-panel__top {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.focus-panel__top li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--text-main);
+}
+
+.focus-panel__top-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.focus-panel__problem {
+  font-size: 0.75rem;
+  color: var(--attr-vitality);
+}
+
+.focus-panel__today {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.focus-panel__today strong {
+  color: var(--text-main);
+  font-weight: 650;
+}
+
+.focus-panel__links {
+  display: flex;
+  gap: 0.9rem;
+}
+
+.focus-panel__link {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--accent-primary-text);
+  cursor: pointer;
+}
+
+.focus-panel__link:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 720px) {
+  .focus-panel {
+    position: fixed;
+    right: 12px;
+    left: 12px;
+    top: 64px;
+    width: auto;
+  }
+}

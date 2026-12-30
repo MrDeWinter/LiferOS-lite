@@ -1,0 +1,1 @@
+The website's build reads its settings from here instead of the project's `.env` files, so a developer's own keys and project never end up in it. Keep this folder without `.env` files: the website gets `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from Netlify's site settings (see docs/going-live.md).

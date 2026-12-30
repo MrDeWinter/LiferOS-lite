@@ -1,0 +1,288 @@
+/* A CV in parts (CvEditor.tsx): sections as cards on the dialog, entries inside them, laid out by its own width. */
+
+.cv-editor {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.cv-editor__notice {
+  margin: 0;
+}
+
+.cv-editor__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 0.6rem;
+}
+
+.cv-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.cv-field[data-wide] {
+  grid-column: 1 / -1;
+}
+
+.cv-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem 0.9rem 0.85rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.cv-section[data-hidden] {
+  border-style: dashed;
+}
+
+.cv-section[data-hidden] > :not(.cv-section__head) {
+  opacity: 0.55;
+}
+
+.cv-section__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cv-section__fixed {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.cv-section__title.crm-input {
+  flex: 1;
+  min-width: 0;
+  max-width: 22rem;
+  padding-left: 0.4rem;
+  border-color: transparent;
+  background: transparent;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+/* The heading as it will read (the language's own) until the person writes their own. */
+.cv-section__title.crm-input::placeholder {
+  color: var(--text-main);
+  opacity: 1;
+}
+
+.cv-section__title.crm-input:hover,
+.cv-section__title.crm-input:focus {
+  border-color: var(--border-subtle);
+}
+
+.cv-section__tools {
+  display: inline-flex;
+  gap: 0.15rem;
+  margin-left: auto;
+}
+
+.cv-section__add {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.cv-section__columns {
+  margin: -0.3rem 0 0;
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.cv-entries,
+.cv-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cv-entries {
+  gap: 0.6rem;
+}
+
+.cv-rows {
+  gap: 0.35rem;
+}
+
+.cv-entry {
+  position: relative;
+  padding: 0.6rem 0.7rem;
+  border-radius: var(--radius-md);
+  background: rgba(var(--overlay-rgb), 0.035);
+}
+
+.cv-entry__label {
+  margin: 0 5.5rem 0.45rem 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.cv-entry__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 0.6rem;
+}
+
+.cv-entry__tools {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  display: inline-flex;
+  gap: 0.1rem;
+}
+
+.cv-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cv-row__fields {
+  flex: 1;
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.cv-row__field {
+  min-width: 0;
+}
+
+.cv-row__field .crm-input {
+  width: 100%;
+}
+
+.cv-row .cv-entry__tools {
+  position: static;
+}
+
+.cv-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.cv-date .crm-select {
+  flex: 1 1 6rem;
+  min-width: 0;
+}
+
+.cv-date__year.crm-input {
+  flex: 0 1 5rem;
+  min-width: 4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cv-date__now {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.cv-editor__add {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.cv-editor__add-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.cv-editor__add-list .job-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.cv-editor__text {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  max-height: 60vh;
+  overflow: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: rgba(var(--overlay-rgb), 0.03);
+  font-family: var(--font-sans, inherit);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  color: var(--text-secondary);
+}
+
+.cv-editor__score {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-right: auto;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* The Profile's CVs: main, what each is for, what it was made from. */
+.job-cv-item {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.job-cv-item .job-cv {
+  border-bottom: 0;
+}
+
+.job-cv__badge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.4rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--accent-emerald) 14%, transparent);
+  color: var(--text-main);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  vertical-align: 0.1em;
+}
+
+.job-cv__split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0.4rem 1.6rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+@container (max-width: 620px) {
+  .cv-editor__top,
+  .cv-entry__fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cv-row {
+    align-items: flex-start;
+  }
+
+  .cv-row__fields {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}

@@ -1,0 +1,547 @@
+/* The Temple's Food tab: rings and bars, adding a meal, the day's meals, the review with its scan, plans,
+   targets, fasting and the week. Inside the Temple's skin (temple.css); dialogs carry .temple-scope. */
+
+.food,
+.food-review {
+  --food-protein: #c0399b;
+  --food-carbs: #0a7fa6;
+  --food-fat: #a3621a;
+  --food-water: #2f6fd6;
+}
+
+.dark .food,
+.dark .food-review {
+  --food-protein: #f472d0;
+  --food-carbs: #5fd0f0;
+  --food-fat: #f2b45a;
+  --food-water: #7aa8ff;
+}
+
+.food {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.food-days {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.food-days__day {
+  min-width: 9rem;
+  text-align: center;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+/* ---- The day's rings ---- */
+.food-hero {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.6rem;
+  align-items: center;
+  padding: 1.2rem 1.4rem;
+}
+
+@media (max-width: 720px) {
+  .food-hero {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+}
+
+.food-hero__ring {
+  position: relative;
+  width: 168px;
+  height: 168px;
+}
+
+.food-ring {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.food-ring__track,
+.food-ring__fill {
+  fill: none;
+  stroke-width: 11;
+}
+
+.food-ring__track {
+  stroke: var(--t-track);
+}
+
+.food-ring__fill {
+  stroke: var(--attr-vitality);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--attr-vitality) 45%, transparent));
+}
+
+.food-ring__fill[data-over] {
+  stroke: var(--amber);
+}
+
+.food-hero__middle {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+
+.food-hero__big {
+  font-size: 1.9rem;
+  font-weight: 750;
+  line-height: 1;
+  color: var(--text-main);
+}
+
+.food-hero__small {
+  margin-top: 0.25rem;
+  font-size: 0.6875rem;
+  color: var(--text-secondary);
+}
+
+.food-hero__bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  width: 100%;
+}
+
+.food-bar__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.food-bar__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 650;
+  color: var(--text-main);
+}
+
+.food-bar__label svg {
+  color: var(--food-tone);
+}
+
+.food-bar__value {
+  color: var(--text-main);
+}
+
+.food-bar__of {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.food-bar__track {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--t-track);
+  overflow: hidden;
+}
+
+.food-bar__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--food-tone, var(--attr-vitality));
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .food-ring__fill,
+  .food-bar__fill {
+    transition: none;
+  }
+}
+
+/* ---- Adding a meal ---- */
+.food-add {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1rem 1.1rem;
+}
+
+.food-add__row,
+.food-add__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.food-add__line .crm-input {
+  flex: 1 1 260px;
+}
+
+.food-again {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.food-again__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.food-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--t-glass-border);
+  background: transparent;
+  color: var(--text-main);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.food-chip span {
+  color: var(--text-muted);
+}
+
+.food-chip:hover {
+  border-color: color-mix(in srgb, var(--attr-vitality) 50%, var(--t-glass-border));
+}
+
+/* ---- The day's meals ---- */
+.food-empty {
+  margin: 0;
+}
+
+.food-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 0.8rem;
+}
+
+.food-slot {
+  padding: 0.9rem 1rem;
+}
+
+.food-slot__title {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.food-slot__title span {
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.food-meal {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+  border-top: 1px solid rgba(var(--overlay-rgb), 0.06);
+}
+
+.food-meal:first-child {
+  border-top: 0;
+}
+
+.food-meal__what {
+  display: flex;
+  flex-direction: column;
+  margin-right: auto;
+  min-width: 0;
+}
+
+.food-meal__title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.food-meal__meta {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.food-meal__kcal {
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: var(--attr-vitality);
+}
+
+/* ---- Checking a meal: the scan while it's read ---- */
+.food-review {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  grid-column: 1 / -1;
+  font-size: 0.8125rem;
+  color: var(--text-main);
+}
+
+.food-review__when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem 0.9rem;
+}
+
+.food-review__when > * {
+  flex: 1 1 120px;
+}
+
+.food-scan {
+  position: relative;
+  display: flex;
+  gap: 0.4rem;
+  justify-content: center;
+  min-height: 180px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--t-violet) 8%, transparent);
+}
+
+.food-scan img {
+  max-height: 260px;
+  max-width: 100%;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.food-scan__words {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  color: var(--t-violet);
+}
+
+.food-scan__line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  top: 0;
+  background: linear-gradient(90deg, transparent, var(--t-violet), var(--t-pink), transparent);
+  box-shadow: 0 0 16px 4px color-mix(in srgb, var(--t-violet) 55%, transparent);
+  animation: food-scan 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes food-scan {
+  from {
+    top: 4%;
+  }
+  to {
+    top: 94%;
+  }
+}
+
+.food-scan[data-still] .food-scan__line {
+  animation: none;
+  top: 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .food-scan__line {
+    animation: none;
+    top: 50%;
+  }
+}
+
+.food-items {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+}
+
+.food-items th {
+  padding: 0.25rem 0.3rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.food-items td {
+  padding: 0.2rem 0.3rem;
+  vertical-align: middle;
+  border-top: 1px solid rgba(var(--overlay-rgb), 0.06);
+}
+
+.food-items tfoot td {
+  font-weight: 650;
+}
+
+.food-items__serving {
+  display: block;
+  font-size: 0.625rem;
+  color: var(--text-muted);
+}
+
+.food-num {
+  width: 4.6rem;
+}
+
+/* ---- The meal plan ---- */
+.food-plan,
+.food-plans,
+.food-targets,
+.food-fast,
+.food-week {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem 1.1rem;
+}
+
+.food-plan__count {
+  margin-left: 0.4rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.food-plan__meal {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.35rem 0;
+}
+
+.food-plan__tick {
+  color: var(--attr-vitality);
+  flex-shrink: 0;
+}
+
+.food-plan__dot {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--t-glass-border);
+}
+
+.food-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 0.8rem;
+}
+
+.food-own__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.3rem;
+  font-size: 0.6875rem;
+  color: var(--text-secondary);
+}
+
+.food-own__row label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.food-reasons {
+  padding-left: 1rem;
+  list-style: disc;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.food-fast__now {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.food-fast__past {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+/* ---- The week ---- */
+.food-chart {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.6rem;
+  height: 140px;
+}
+
+.food-chart__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  outline: none;
+}
+
+.food-chart__day:focus-visible .food-chart__col {
+  box-shadow: 0 0 0 2px var(--t-violet);
+}
+
+.food-chart__col {
+  position: relative;
+  flex: 1;
+  width: 70%;
+  border-radius: 6px;
+  background: var(--t-track);
+}
+
+.food-chart__bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--attr-vitality) 70%, transparent);
+}
+
+.food-chart__bar[data-near] {
+  background: var(--attr-vitality);
+}
+
+.food-chart__target {
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  height: 2px;
+  background: var(--text-secondary);
+  opacity: 0.7;
+  z-index: 1;
+}
+
+.food-chart__label {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+/* A row's tools in the meal check: counts as water, and remove. */
+.food-items__tools {
+  white-space: nowrap;
+}
+
+.food-items__drink {
+  color: var(--text-muted);
+}
+
+.food-items__drink[data-on] {
+  color: var(--food-water);
+  background: color-mix(in srgb, var(--food-water) 16%, transparent);
+}

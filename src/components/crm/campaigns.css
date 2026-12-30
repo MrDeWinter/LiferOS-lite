@@ -1,0 +1,232 @@
+/* CRM campaigns (CampaignsPage.tsx): sections laid out like the job search's Profile page. */
+
+.campaign-page {
+  container-type: inline-size;
+}
+
+.campaign {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  max-width: 920px;
+}
+
+.campaign__section {
+  display: grid;
+  grid-template-columns: minmax(170px, 220px) minmax(0, 1fr);
+  gap: 1rem 1.5rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+@container (max-width: 640px) {
+  .campaign__section {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.campaign__title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.campaign__hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.campaign__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+.campaign__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.campaign__controls > .crm-input {
+  flex: 1 1 180px;
+  width: auto;
+}
+
+.campaign__line {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.campaign__line strong {
+  color: var(--text-main);
+}
+
+.campaign__left-out {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-md, 10px);
+  background: rgba(var(--overlay-rgb), 0.035);
+}
+
+.campaign__names {
+  margin: 0.2rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.campaign__from {
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+.campaign .campaign__test-to {
+  flex: 0 1 260px;
+  max-width: 260px;
+}
+
+.campaign .campaign__at {
+  flex: none;
+  width: auto;
+}
+
+.campaign__add {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.campaign__problems {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--accent-amber);
+}
+
+/* How it's going: the numbers across the top. */
+.campaign__numbers {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+@container (max-width: 640px) {
+  .campaign__numbers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.campaign__number {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.campaign__number-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.campaign__number-value {
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-main);
+}
+
+.campaign__numbers-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* One email of the campaign. */
+.campaign-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.75rem 0.8rem 0.8rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md, 10px);
+}
+
+.campaign-step__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--text-main);
+}
+
+.campaign-step__head > .crm-icon-btn {
+  margin-left: auto;
+}
+
+.campaign-step__when {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text-secondary);
+}
+
+.campaign-step .campaign-step__days {
+  flex: none;
+  width: 4.2rem;
+}
+
+.campaign-step__numbers {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.campaign-step__subject {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.campaign-step__editor .ProseMirror {
+  min-height: 7rem;
+}
+
+/* The list of campaigns. */
+.campaign-table tbody tr {
+  cursor: pointer;
+}
+
+.campaign-table__name {
+  display: block;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.campaign-table__sub {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.campaign-people__out {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}

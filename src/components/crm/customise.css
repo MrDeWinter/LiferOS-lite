@@ -1,0 +1,369 @@
+/* ---- Customise (CustomisePage.tsx) --------------------------------------------------- */
+
+.crm-custom__tabs {
+  padding: 0 1.25rem;
+}
+
+.crm-custom__section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 920px;
+}
+
+.crm-custom__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.crm-custom__bar-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Layouts: a section's name, and where each field goes. */
+.crm-custom__section-title.crm-input {
+  font-weight: 600;
+}
+
+.crm-custom__layout-row {
+  padding: 0.3rem 0;
+}
+
+.crm-custom__send.crm-select {
+  width: auto;
+  max-width: 200px;
+  height: 30px;
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 28px;
+  font-size: 0.75rem;
+}
+
+.crm-custom__card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+}
+
+.crm-custom__title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.crm-custom__note {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.crm-custom__rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crm-custom__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.crm-custom__row:first-child {
+  border-top: 0;
+}
+
+.crm-custom__name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.crm-custom__kind {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.crm-custom__detail {
+  min-width: 0;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.crm-custom__chip {
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--overlay-rgb), 0.06);
+  font-size: 0.6875rem;
+  color: var(--text-secondary);
+}
+
+.crm-custom__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin-left: auto;
+}
+
+.crm-custom__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.crm-custom__list-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.crm-custom__list-row .crm-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.crm-custom__stage .crm-select {
+  flex: 0 0 auto;
+  width: auto;
+}
+
+.crm-custom__chance {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.crm-custom__chance .crm-input {
+  width: 4.2rem;
+  flex: 0 0 auto;
+}
+
+/* A stage's colour: its pill, with the choice of colour over it. */
+.crm-custom__color {
+  position: relative;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.crm-custom__color select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.crm-custom__color:focus-within {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 45%, transparent);
+}
+
+.crm-custom__save {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.crm-custom__problem {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--accent-rose);
+}
+
+/* Assignment rules: their conditions, and the people a rule gives to. */
+.crm-custom__conditions {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.crm-custom__people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+.crm-custom__days {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) auto auto auto;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  justify-content: start;
+}
+
+.crm-custom__days .crm-input {
+  width: 7.5rem;
+}
+
+.crm-custom__stat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.crm-custom__stat strong {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-main);
+}
+
+.crm-custom__off {
+  opacity: 0.55;
+}
+
+/* ---- Import and export (ImportExport.tsx) ---------------------------------------------- */
+
+.crm-import__drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 2rem 1rem;
+  border: 1.5px dashed var(--border-medium);
+  border-radius: var(--radius-md);
+  background: rgba(var(--overlay-rgb), 0.03);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.crm-import__drop:hover:not(:disabled) {
+  background: rgba(var(--overlay-rgb), 0.06);
+}
+
+.crm-import__map,
+.crm-import__preview {
+  max-height: 280px;
+  overflow: auto;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.crm-import__map table,
+.crm-import__preview table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.crm-import__map th,
+.crm-import__preview th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.4rem 0.6rem;
+  background: var(--popover, var(--bg-card));
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.crm-import__map td,
+.crm-import__preview td {
+  padding: 0.3rem 0.6rem;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crm-import__map .crm-select {
+  height: 30px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.crm-import__example {
+  color: var(--text-secondary) !important;
+}
+
+.crm-import__summary {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.crm-import__summary strong {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-main);
+}
+
+.crm-import__problems {
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent-amber) 10%, transparent);
+  font-size: 0.75rem;
+  color: var(--text-main);
+}
+
+.crm-import__problems p {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0 0 0.3rem;
+  font-weight: 600;
+}
+
+.crm-import__problems ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--text-secondary);
+}
+
+.crm-import__done {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--accent-emerald);
+}
+
+.crm-import__done p,
+.crm-import__skipped p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-main);
+}
+
+.crm-import__skipped {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.crm-custom__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8125rem;
+  color: var(--text-main);
+  cursor: pointer;
+}

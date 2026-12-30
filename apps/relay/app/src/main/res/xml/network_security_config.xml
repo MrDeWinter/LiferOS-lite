@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- LiferOS runs on the home network (or through Tailscale) without HTTPS; everything LiferCompanion sends it is sealed with this phone's own key. -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

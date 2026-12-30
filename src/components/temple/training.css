@@ -1,0 +1,1498 @@
+/*
+ * The Temple's Training tab (TrainingView.tsx) and its dialogs (RoutineDialog.tsx). The tab sits on the Temple's
+ * glass (its tokens from temple.css); the dialogs open outside the wing, like the Temple's quest and habit dialogs,
+ * and use LiferOS's own tokens. Nothing here moves by itself.
+ */
+
+/* ---- The tab ---------------------------------------------------------------------------------------------------- */
+
+.training {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.training .temple-quests__head {
+  margin-bottom: 0;
+}
+
+.training-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--t-edge);
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.training-note--problem {
+  border-color: color-mix(in srgb, var(--accent-amber) 45%, transparent);
+  background: color-mix(in srgb, var(--accent-amber) 8%, transparent);
+  color: var(--text-main);
+}
+
+.training-credit {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.training-credit a,
+.training-link {
+  color: var(--t-violet);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.training-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Settings: one row of plain controls. */
+.training-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.9rem 1.5rem;
+  padding: 0.85rem 1.1rem;
+}
+
+.training-setting {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.training-setting__label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.training-setting .crm-input,
+.training-setting select {
+  min-width: 9rem;
+}
+
+.training-setting__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Starter plans, before there's a routine. */
+.training-starter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 0.75rem;
+}
+
+.training-starter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.85rem 0.95rem;
+  text-align: left;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--t-edge);
+  background: rgba(var(--overlay-rgb), 0.03);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) ease, background var(--dur-fast) ease;
+}
+
+.training-starter:hover {
+  border-color: color-mix(in srgb, var(--t-violet) 45%, transparent);
+  background: color-mix(in srgb, var(--t-violet) 8%, transparent);
+}
+
+.training-starter:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.training-starter__title {
+  font-weight: 650;
+  font-size: 0.875rem;
+}
+
+.training-starter__about {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.training-starter__routines {
+  margin-top: auto;
+  padding-top: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--t-violet);
+}
+
+.training-starters__own {
+  margin-top: 0.9rem;
+}
+
+/* Routines. */
+.training-routines__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.training-next {
+  margin-right: auto;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.training-next strong {
+  color: var(--text-main);
+  font-weight: 650;
+}
+
+.training-starter-menu select {
+  min-width: 12rem;
+}
+
+.training-routine-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1rem;
+}
+
+.training-routine {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem 1.1rem 1.1rem;
+}
+
+.training-routine__top {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.training-routine__letter {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--t-violet) 16%, transparent);
+  color: var(--t-violet);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.training-routine__title {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.012em;
+  color: var(--text-main);
+  margin-right: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.training-routine__tools {
+  display: flex;
+  gap: 0.15rem;
+}
+
+.training-days {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.training-days__day {
+  flex: 1;
+  padding: 0.15rem 0;
+  text-align: center;
+  border-radius: var(--radius-pill);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: rgba(var(--overlay-rgb), 0.04);
+}
+
+.training-days__day[data-on] {
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--t-fill-a), var(--t-fill-b));
+}
+
+.training-routine__muscles {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.training-routine__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  counter-reset: exercise;
+}
+
+.training-routine__list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0 0.35rem 0.55rem;
+  border-left: 2px solid transparent;
+  font-size: 0.8125rem;
+}
+
+/* A superset: its exercises joined by a line down their left. */
+.training-routine__list li[data-superset] {
+  border-left-color: color-mix(in srgb, var(--t-pink) 60%, transparent);
+}
+
+.training-routine__exercise {
+  min-width: 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.training-routine__exercise:hover {
+  color: var(--t-violet);
+}
+
+.training-routine__exercise--gone {
+  font-weight: 500;
+  font-style: italic;
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.training-routine__sets {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.training-routine__empty {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+/* The library. */
+.training-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.training-filters .crm-select {
+  width: auto;
+  flex: 0 0 auto;
+  min-width: 9.5rem;
+}
+
+.training-search {
+  position: relative;
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+}
+
+.training-search svg {
+  position: absolute;
+  left: 0.7rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.training-search .crm-input {
+  width: 100%;
+  padding-left: 2.1rem;
+}
+
+.training-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.training-parts .temple-chip {
+  cursor: pointer;
+}
+
+.training-count {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  min-height: 1rem;
+}
+
+.training-library {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 0.85rem;
+}
+
+.training-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.6rem 0.6rem 0.75rem;
+  text-align: left;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: background var(--dur-fast) ease;
+}
+
+.training-tile:hover {
+  background: var(--t-glass-hover);
+}
+
+.training-tile:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.training-tile__picture {
+  width: 100%;
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: var(--radius-md);
+  margin-bottom: 0.25rem;
+}
+
+.training-tile__name {
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.training-tile__meta {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.training-tile__own {
+  position: absolute;
+  top: 0.95rem;
+  left: 0.95rem;
+}
+
+.training-more {
+  display: flex;
+  justify-content: center;
+}
+
+/* RepDB's pictures are drawn on white: a soft white card in both looks keeps them readable. */
+.training-picture {
+  display: block;
+  object-fit: contain;
+  background: #ffffff;
+}
+
+/*
+ * An exercise's two poses in turn (TrainingView's Poses): the start stays underneath and the end fades in over it, holds,
+ * and fades out. Only opacity moves (the compositor's work, nothing redrawn). In the library only while the pointer or
+ * the keyboard is on a tile; in an exercise's sheet until paused. Never with Reduce Motion (the sheet shows both still).
+ */
+.training-poses {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.training-poses > img {
+  width: 100%;
+  height: 100%;
+}
+
+.training-poses__end {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.training-poses[data-mode='loop'] .training-poses__end,
+.training-tile:hover .training-poses[data-mode='hover'] .training-poses__end,
+.training-tile:focus-visible .training-poses[data-mode='hover'] .training-poses__end {
+  animation: training-poses 2.8s ease-in-out infinite;
+}
+
+.training-poses[data-paused] .training-poses__end {
+  animation-play-state: paused;
+}
+
+@keyframes training-poses {
+  0%,
+  36% {
+    opacity: 0;
+  }
+  50%,
+  86% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .training-poses__end {
+    animation: none !important;
+  }
+}
+
+:root[data-reduce-motion] .training-poses__end {
+  animation: none !important;
+}
+
+.training-sheet__moving {
+  position: relative;
+  width: min(100%, 300px);
+  margin: 0 auto;
+}
+
+.training-sheet__moving .training-sheet__picture {
+  aspect-ratio: 1;
+}
+
+/* Light on the picture in both looks (the button's own dark-look colours would vanish on it). */
+.training-sheet__moving .training-sheet__pause,
+.dark .training-sheet__moving .training-sheet__pause {
+  position: absolute;
+  z-index: 1;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.75rem;
+  background: rgba(255, 255, 255, 0.88);
+  color: #1c1c1e;
+  border-color: rgba(0, 0, 0, 0.12);
+}
+
+.training-sheet__moving .training-sheet__pause:hover,
+.dark .training-sheet__moving .training-sheet__pause:hover {
+  background: #ffffff;
+  color: #1c1c1e;
+}
+
+.training-picture--none {
+  display: grid;
+  place-items: center;
+  background: rgba(var(--overlay-rgb), 0.05);
+  color: var(--text-muted);
+}
+
+/* ---- Dialogs (outside the wing: LiferOS's tokens) --------------------------------------------------------------- */
+
+.training-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  grid-column: 1 / -1;
+}
+
+.training-sheet__pictures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 240px));
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.training-sheet__pictures[data-count='1'] {
+  grid-template-columns: minmax(0, 240px);
+}
+
+.training-sheet__picture {
+  width: 100%;
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+}
+
+.training-sheet__about {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--text-main);
+}
+
+.training-sheet__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+  color: var(--accent-primary-text, var(--accent-primary));
+}
+
+.training-sheet__muscles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.training-sheet__muscles dt {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.training-sheet__muscles dd {
+  font-size: 0.8125rem;
+  color: var(--text-main);
+}
+
+.training-sheet__head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: var(--text-main);
+}
+
+.training-sheet__steps,
+.training-sheet__tips {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding-left: 1.25rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.training-sheet__steps {
+  list-style: decimal;
+}
+
+.training-sheet__tips {
+  list-style: disc;
+}
+
+.training-sheet__swaps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.training-swap {
+  cursor: pointer;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+}
+
+.training-swap:hover {
+  border-color: var(--border-medium);
+}
+
+.training-swap__eq {
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.training-sheet__small {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.training-add-to select {
+  min-width: 12rem;
+}
+
+/* The routine editor. */
+.training-edit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.training-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  border-left-width: 1px;
+  background: var(--bg-input, transparent);
+}
+
+.training-edit[data-superset] {
+  border-left: 3px solid var(--accent-rose);
+}
+
+/* Joined to the next one: the gap between them closes, so the superset reads as one block. */
+.training-edit[data-joined] {
+  margin-bottom: -0.35rem;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.training-edit__top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.training-edit__name {
+  margin-right: auto;
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: var(--text-main);
+}
+
+.training-edit__tools {
+  display: flex;
+  gap: 0.1rem;
+}
+
+.training-edit__tools .icon-btn[aria-pressed='true'] {
+  color: var(--accent-rose);
+}
+
+.training-edit__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+
+.training-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  width: 4.85rem;
+}
+
+.training-field--wide {
+  width: 10.5rem;
+}
+
+.training-field > span {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.training-field .crm-input {
+  font-variant-numeric: tabular-nums;
+}
+
+.training-add {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.training-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding: 0.6rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+}
+
+.training-picker__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.training-picker__have {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.training-picker__list {
+  max-height: 15rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.training-picker__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: none;
+  border: 0;
+  text-align: left;
+  color: var(--text-main);
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.training-picker__item:hover,
+.training-picker__item:focus-visible {
+  outline: none;
+  background: rgba(var(--overlay-rgb), 0.06);
+}
+
+.training-picker__name {
+  margin-right: auto;
+}
+
+.training-picker__meta {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.training-check {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8125rem;
+  color: var(--text-main);
+}
+
+.training-equipment {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.training-equipment__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0.3rem 0.75rem;
+  margin-top: 0.35rem;
+}
+
+.training-equipment__item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 640px) {
+  .training-routines__head {
+    flex-wrap: wrap;
+  }
+
+  .training-next {
+    width: 100%;
+  }
+}
+
+/* Recent workouts (the Plan section), each with Delete. */
+.training-recent {
+  padding: 0.9rem 1.1rem;
+}
+
+.training-recent ul {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.5rem;
+}
+
+.training-recent__row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--t-edge);
+}
+
+.training-recent__row:first-child {
+  border-top: 0;
+}
+
+.training-recent__what {
+  display: flex;
+  flex-direction: column;
+  margin-right: auto;
+  min-width: 0;
+}
+
+.training-recent__title {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.training-recent__meta {
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.training-recent__xp {
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: var(--attr-vitality);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Stage 3: progress -------------------------------------------------------------------------------------------- */
+
+/* A routine exercise's next target and why, under its line. */
+.training-routine__list li {
+  flex-wrap: wrap;
+  row-gap: 0.15rem;
+}
+
+.training-next-time {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.6875rem;
+  color: var(--text-secondary);
+}
+
+.training-next-time__what {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.training-next-time__what svg {
+  color: var(--attr-vitality);
+}
+
+.training-next-time[data-kind="lighter"] .training-next-time__what svg {
+  transform: scaleY(-1);
+}
+
+.training-next-time__why {
+  color: var(--text-muted);
+}
+
+.training-recent__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.training-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.training-progress__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.training-progress__pick {
+  min-width: 12rem;
+}
+
+.training-muscles__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 14rem);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+@media (max-width: 720px) {
+  .training-muscles__body {
+    grid-template-columns: 1fr;
+  }
+}
+
+.training-muscles__list {
+  display: flex;
+  flex-direction: column;
+}
+
+.training-muscles__list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.3rem 0 0.3rem 0.55rem;
+  border-left: 3px solid transparent;
+  border-top: 1px solid var(--t-edge);
+  font-size: 0.8125rem;
+  color: var(--text-main);
+}
+
+.training-muscles__list li:first-child {
+  border-top: 0;
+}
+
+.training-muscles__list li[data-mark="under"] {
+  border-left-color: color-mix(in srgb, var(--attr-vitality) 38%, transparent);
+}
+
+.training-muscles__list li[data-mark="within"] {
+  border-left-color: color-mix(in srgb, var(--attr-vitality) 72%, transparent);
+}
+
+.training-muscles__list li[data-mark="over"] {
+  border-left-color: var(--attr-vitality);
+}
+
+.training-muscles__undrawn {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* The body: MuscleMap's drawings, each muscle in one colour at three strengths. */
+.muscle-map {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.muscle-map--loading {
+  min-height: 18rem;
+}
+
+.muscle-map__figures {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.muscle-map__figure {
+  width: min(48%, 15rem);
+  height: auto;
+}
+
+.muscle-map__body {
+  fill: rgba(var(--overlay-rgb), 0.07);
+  stroke: rgba(var(--overlay-rgb), 0.16);
+  stroke-width: 3;
+}
+
+.muscle-map__muscle {
+  fill: rgba(var(--overlay-rgb), 0.1);
+  stroke: rgba(var(--overlay-rgb), 0.12);
+  stroke-width: 1.5;
+}
+
+.muscle-map__muscle[data-mark="under"] {
+  fill: color-mix(in srgb, var(--attr-vitality) 38%, transparent);
+}
+
+.muscle-map__muscle[data-mark="within"] {
+  fill: color-mix(in srgb, var(--attr-vitality) 72%, transparent);
+}
+
+.muscle-map__muscle[data-mark="over"] {
+  fill: var(--attr-vitality);
+  stroke: var(--text-main);
+  stroke-width: 3;
+}
+
+.muscle-map__muscle:hover {
+  stroke: var(--text-main);
+  stroke-width: 4;
+}
+
+.muscle-map__face-edge {
+  fill: none;
+  stroke: rgba(var(--overlay-rgb), 0.22);
+  stroke-width: 3;
+}
+
+.muscle-map__key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 0.9rem;
+  font-size: 0.6875rem;
+  color: var(--text-secondary);
+}
+
+.muscle-map__key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.muscle-map__swatch {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 3px;
+  border: 1px solid rgba(var(--overlay-rgb), 0.18);
+  background: rgba(var(--overlay-rgb), 0.1);
+}
+
+.muscle-map__swatch[data-mark="under"] {
+  background: color-mix(in srgb, var(--attr-vitality) 38%, transparent);
+}
+
+.muscle-map__swatch[data-mark="within"] {
+  background: color-mix(in srgb, var(--attr-vitality) 72%, transparent);
+}
+
+.muscle-map__swatch[data-mark="over"] {
+  background: var(--attr-vitality);
+  border-color: var(--text-main);
+}
+
+/* ---- The plate calculator and the workout editor (dialogs: LiferOS's own tokens) --------------------------------- */
+
+.training-weightbox {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  width: max-content;
+}
+
+.training-weightbox .crm-input {
+  width: 6.5rem;
+  padding-right: 2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.training-weightbox__unit {
+  position: absolute;
+  right: 0.6rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+.training-plates__result {
+  gap: 0.6rem;
+}
+
+.training-bar {
+  display: flex;
+  align-items: center;
+  height: 6.5rem;
+  padding: 0 0.25rem;
+}
+
+.training-bar__collar {
+  width: 0.6rem;
+  height: 38%;
+  border-radius: 2px;
+  background: var(--text-muted);
+  margin-right: 2px;
+}
+
+.training-bar__plate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  margin-right: 2px;
+  border-radius: 4px;
+  border: 1px solid rgba(var(--overlay-rgb), 0.14);
+  background: color-mix(in srgb, var(--attr-vitality) 78%, black);
+  color: #ffffff;
+  font-size: 0.625rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.training-bar__plate span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.training-bar__sleeve {
+  flex: 1;
+  max-width: 6rem;
+  height: 12%;
+  border-radius: 0 3px 3px 0;
+  background: var(--text-muted);
+  opacity: 0.6;
+}
+
+.training-plates__line {
+  font-size: 0.875rem;
+  color: var(--text-main);
+}
+
+.training-plates__line--near {
+  color: var(--text-secondary);
+}
+
+.training-plates__chips {
+  flex-wrap: wrap;
+}
+
+.training-plates__reset {
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+}
+
+.training-edit__when {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.training-edit-list {
+  gap: 0.6rem;
+}
+
+.training-edit-exercise {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(var(--overlay-rgb), 0.08);
+}
+
+.training-edit-exercise__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.training-edit-exercise__name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.training-edit-sets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.training-edit-set {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.training-edit-set__n {
+  width: 1.2rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.training-edit-set__kind {
+  flex: 0 0 7.5rem;
+  min-width: 0;
+}
+
+.training-edit-set {
+  flex-wrap: nowrap;
+}
+
+.training-edit-set__num {
+  width: 4.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.training-edit-set__by,
+.training-edit-set__unit {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.training-edit-exercise .training-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  align-self: flex-start;
+  font-size: 0.75rem;
+}
+
+.training-search.training-edit-find {
+  flex: none;
+}
+
+.training-edit-found {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.training-edit-found button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(var(--overlay-rgb), 0.12);
+  background: transparent;
+  color: var(--text-main);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.training-edit-found button:hover {
+  border-color: rgba(var(--overlay-rgb), 0.3);
+}
+
+.training-goal-target {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.training-goal-target__name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-right: 0.25rem;
+}
+
+/* ---- Stage 4: agents' suggestions, import and export ------------------------------------------------------------- */
+
+.training-suggested .training-routine-grid {
+  margin-top: 0;
+}
+
+.training-routine.training-suggestion {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--attr-vitality) 45%, var(--t-glass-border));
+}
+
+.training-suggestion__kind {
+  margin-top: -0.35rem;
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.training-suggestion__lines {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding-left: 1rem;
+  list-style: disc;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-main);
+}
+
+.training-routine__changed {
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.training-routine__changed svg {
+  display: inline-block;
+  margin-right: 0.25rem;
+  vertical-align: -1px;
+  color: var(--t-violet);
+}
+
+.training-routine__changed .training-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.training-recent__tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.training-import {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  grid-column: 1 / -1;
+  font-size: 0.8125rem;
+  color: var(--text-main);
+}
+
+.training-import__head {
+  margin-bottom: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 650;
+  color: var(--text-secondary);
+}
+
+.training-import__file {
+  font-size: 0.8125rem;
+}
+
+.training-import__columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.5rem 0.9rem;
+}
+
+.training-import__column {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.6875rem;
+  color: var(--text-secondary);
+}
+
+.training-import__units {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.4rem;
+}
+
+.training-import__names ul,
+.training-import__past ul {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(var(--overlay-rgb), 0.08);
+}
+
+.training-import__name,
+.training-import__past li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid rgba(var(--overlay-rgb), 0.08);
+}
+
+.training-import__past li span {
+  margin-right: auto;
+}
+
+.training-import__from {
+  flex: 1 1 200px;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.training-import__count {
+  font-weight: 400;
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.training-import__to {
+  flex: 1 1 220px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text-secondary);
+}
+
+.training-import__name[data-certainty="check"] .temple-chip {
+  color: var(--amber);
+}
+
+.training-import__name[data-certainty="none"] .training-import__to,
+.training-import__name[data-certainty="out"] .training-import__to {
+  color: var(--text-muted);
+}
+
+.training-import__picker {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.2rem 0 0.4rem;
+}
+
+.training-import__preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(var(--overlay-rgb), 0.1);
+  line-height: 1.5;
+}
+
+.training-import__preview summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+
+.training-import__preview details ul {
+  margin-top: 0.3rem;
+  padding-left: 1rem;
+  list-style: disc;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.training-import__done {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  line-height: 1.5;
+}
+
+.training-import__done p:first-child svg {
+  vertical-align: -2px;
+  color: var(--accent-emerald);
+}
+
+/* The person's Training coach, when they set one up: ask it, or chat. */
+.training-coach {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.8rem;
+  margin: 0.2rem 0 0.9rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.training-coach > svg {
+  color: var(--t-violet);
+}
+
+.training-coach__who {
+  font-weight: 650;
+  color: var(--text-main);
+}
+
+.training-coach__said {
+  flex-basis: 100%;
+  color: var(--text-secondary);
+}
+
+.training-coach__said[data-problem] {
+  color: var(--amber);
+}

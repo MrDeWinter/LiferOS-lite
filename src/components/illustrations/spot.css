@@ -1,0 +1,56 @@
+/*
+ * Spot illustrations: the colours. Spotkit's token slots (github.com/Devesh-Shirsath/spotkit, MIT)
+ * filled with LiferOS's own system greys, so the drawings sit on LiferOS's surfaces in both looks.
+ * One stroke colour (--il-line) for every hairline; --il-stroke is the only dark value; the accent
+ * is LiferOS's own and goes on two elements at most.
+ */
+:root {
+  --il-ghost: #ececf0;
+  --il-panel: #f6f6f8;
+  --il-panel-top: #fcfcfd;
+  --il-line: #c4c4cb;
+  --il-surface: #ffffff;
+  --il-stroke: #1d1d1f;
+  --il-stroke-soft: #8e8e93;
+  --il-fill: #dedee4;
+  --il-fill-soft: #eaeaef;
+  --il-accent: var(--accent-primary, #5856d6);
+  --il-shadow-c: #1d1d2b;
+  --il-shadow-o: 0.14;
+  --il-tint-1: var(--accent-cyan, #096e90);
+  --il-tint-2: var(--accent-emerald, #1f7534);
+  --il-tint-3: var(--accent-amber, #a64a00);
+  --il-tint-4: var(--accent-rose, #ca0014);
+}
+
+.dark {
+  --il-ghost: #141416;
+  --il-panel: #1c1c1e;
+  --il-panel-top: #232326;
+  --il-line: #3e3e44;
+  --il-surface: #2c2c2f;
+  --il-stroke: #f5f5f7;
+  --il-stroke-soft: #8a8a8f;
+  --il-fill: #3a3a3e;
+  --il-fill-soft: #303034;
+  --il-accent: var(--accent-primary-text, #9e9df0);
+  --il-shadow-c: #000000;
+  --il-shadow-o: 0.55;
+}
+
+/* Drawn on a 160 square and scaled by CSS; below about 96 px the 0.5 hairline fades away.
+   The bottom fifth is the fade, so the words below come up into it a little. */
+.spot {
+  display: block;
+  width: var(--spot-size, 152px);
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto calc(var(--spot-size, 152px) * -0.08);
+  flex: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.spot--small {
+  --spot-size: 120px;
+}

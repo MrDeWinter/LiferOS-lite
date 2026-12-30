@@ -1,0 +1,11 @@
+{
+  "name": "liferos-fast-chat-adapter",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "LiferOS's fast chat adapter for The Business (Paperclip): each turn is one call to a fast model through OpenRouter, for conversations that need to feel live (the Temple's journal companion).",
+  "exports": {
+    ".": "./index.js"
+  }
+}

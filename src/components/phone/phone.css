@@ -1,0 +1,157 @@
+/* Phone: LiferCompanion and WhatsApp linked to this computer (Settings → Phone). */
+
+.phone-points {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.phone-qr {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+/* The code is always dark on white, as phones read it best. */
+.phone-qr__code {
+  width: 196px;
+  height: 196px;
+  flex-shrink: 0;
+  padding: 10px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px var(--border-subtle);
+}
+
+.phone-qr__code img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.phone-qr__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.phone-qr__steps ol {
+  margin: 0;
+  padding-left: 1.1rem;
+  list-style: decimal;
+  display: grid;
+  gap: 0.3rem;
+}
+
+/* LiferCompanion from the website (CompanionGet.tsx). */
+.companion-get {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.phone-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* A phone set up with LiferCompanion. */
+.phone-device {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: rgba(var(--overlay-rgb), 0.02);
+}
+
+/* A phone whose LiferCompanion (or Relay) is older than the one this computer hands out. */
+.phone-update {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-top: 0.2rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: var(--radius-xs);
+  background: color-mix(in srgb, var(--accent-primary) 8%, transparent);
+}
+
+.phone-update__title {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.phone-update__title > svg {
+  flex-shrink: 0;
+  color: var(--accent-primary-text);
+}
+
+/* What a phone's companion may open: one choice a part, as Mail's own choices look. */
+.phone-access {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.phone-access__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.phone-access__row input {
+  margin-top: 0.2rem;
+  accent-color: var(--accent-primary);
+}
+
+.phone-access__row > span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.phone-access__name {
+  font-weight: 600;
+}
+
+/* Setting up Tailscale, step by step. */
+.phone-steps {
+  margin: 0;
+  padding-left: 1.1rem;
+  list-style: decimal;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.phone-steps a {
+  color: var(--accent-primary-text);
+}
+
+@media (max-width: 560px) {
+  .phone-qr {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

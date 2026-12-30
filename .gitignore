@@ -1,0 +1,38 @@
+node_modules/
+dist/
+dist-desktop/
+release/
+*.log
+.DS_Store
+.env
+.env.local
+.env.*.local
+.gev-cache/
+skills/timesfm/.venv/
+skills/timesfm/__pycache__/
+# Your own Supabase project for Claude Code (each person points it at theirs)
+.mcp.json
+# Netlify's command line: which site this folder is linked to
+.netlify/
+# The Relay Android app's builds (apps/relay keeps its own .gitignore too)
+apps/relay/.gradle/
+apps/relay/.kotlin/
+apps/relay/**/build/
+# What LiferOS's tests make: screenshots, browser profiles, recorded sentences (tests/fixtures/make-speech.ps1)
+tests/.out/
+tests/fixtures/*.wav
+# Editors' and coding agents' own per-computer files
+.claude/
+.agents/
+.vscode/
+*.log.db
+# The projects LiferOS is built on, fetched by `npm run forks` (LiferOS's changes to them are forks/*.patch)
+core/activepieces/
+core/paperclip/
+core/gods-eye-view/
+skills/career-ops/
+# Key and signing files, should one ever be dropped in here
+*.pem
+*.key
+*.jks
+*.keystore

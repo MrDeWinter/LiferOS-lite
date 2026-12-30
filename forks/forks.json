@@ -1,0 +1,34 @@
+[
+  {
+    "name": "gods-eye-view",
+    "path": "core/gods-eye-view",
+    "repository": "https://github.com/bilawalsidhu/gods-eye-view.git",
+    "commit": "f01b6a5d8462c182e03c94493fa24098c1ac3771",
+    "usedFor": "Odin, the globe. LiferOS doesn't build without it.",
+    "install": "npm ci in core/gods-eye-view"
+  },
+  {
+    "name": "paperclip",
+    "path": "core/paperclip",
+    "repository": "https://github.com/paperclipai/paperclip.git",
+    "commit": "d3e0f0a238ed66a05d50ab6f627eb55874f0f57e",
+    "usedFor": "The Business, LiferOS's AI agents.",
+    "install": "corepack pnpm@9.15.4 install in core/paperclip (its LIFEROS.md says how)"
+  },
+  {
+    "name": "activepieces",
+    "path": "core/activepieces",
+    "repository": "https://github.com/activepieces/activepieces.git",
+    "commit": "7e08a33ace73fffbddeac6b8e8938a92a1b782ff",
+    "usedFor": "Automation, the flow builder.",
+    "install": "bun install in core/activepieces (its LIFEROS.md says how)"
+  },
+  {
+    "name": "career-ops",
+    "path": "skills/career-ops",
+    "repository": "https://github.com/career-ops-hq/career-ops.git",
+    "commit": "0e2965b93a0749ae00e344c4e73779373cd8f477",
+    "usedFor": "The job search's Career coach.",
+    "install": ""
+  }
+]

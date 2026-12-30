@@ -1,0 +1,1420 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   ODIN — LiferOS skin for the God's Eye View globe (core/gods-eye-view)
+
+   Design language: Apple's Human Interface Guidelines on the Odin identity.
+   • One brand accent — the raven's crimson eye. System green / amber / red
+     only ever mean status (live, stale, unavailable).
+   • Controls float on Liquid Glass; the globe is the content and stays clear.
+   • Inter for all chrome, tabular figures for numbers; no letter-spaced
+     monospace, no glows.
+   • Label → secondary → tertiary text, concentric radii (panel 18, control
+     10, capsules for toolbars).
+   Motion lives in src/lib/odinMotion.ts (GSAP). Everything is scoped to
+   `.gev-native-wrapper`, the LiferOS mount, so the fork itself is untouched.
+   Geometry that Odin's layout code measures (rail positions, collapsed
+   launcher heights) is left alone: this file changes skin, not layout.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.gev-native-wrapper {
+  --odin-crimson: #ff2247;
+  --odin-crimson-soft: rgba(255, 34, 71, 0.16);
+  --odin-crimson-line: rgba(255, 34, 71, 0.42);
+  --odin-ink: rgba(255, 255, 255, 0.94);
+  --odin-ink-2: rgba(235, 235, 245, 0.64);
+  --odin-ink-3: rgba(235, 235, 245, 0.4);
+  --odin-hairline: rgba(255, 255, 255, 0.08);
+  --odin-hairline-strong: rgba(255, 255, 255, 0.15);
+  --odin-glass: rgba(18, 19, 24, 0.6);
+  --odin-glass-solid: rgba(20, 21, 27, 0.9);
+  --odin-fill: rgba(118, 118, 128, 0.2);
+  --odin-fill-hover: rgba(118, 118, 128, 0.3);
+  --odin-fill-strong: rgba(118, 118, 128, 0.38);
+  --odin-green: #30d158;
+  --odin-amber: #ff9f0a;
+  --odin-red: #ff453a;
+  --odin-blue: #64a8ff;
+  --odin-blur: blur(24px) saturate(1.7);
+  --odin-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.28);
+  --odin-edge: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 0 0 1px rgba(255, 255, 255, 0.035);
+  --odin-text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7), 0 0 14px rgba(0, 0, 0, 0.45);
+
+  /* The app's own tokens, re-pointed at the Odin palette. */
+  --bg-dark: #030406;
+  --glass-bg: var(--odin-glass);
+  --glass-border: var(--odin-hairline);
+  --glass-border-hover: var(--odin-hairline-strong);
+  --accent: var(--odin-crimson);
+  --accent-dim: var(--odin-crimson-soft);
+  --accent-glow: rgba(255, 34, 71, 0.3);
+  --text-primary: var(--odin-ink);
+  --text-secondary: var(--odin-ink-2);
+  --text-dim: var(--odin-ink-3);
+  --menu-bg: #17181e;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* Chrome that asked for monospace gets Inter with tabular figures. */
+  --font-mono: var(--font-sans);
+  --panel-radius: 18px;
+  --btn-radius: 10px;
+  /* Launchers are a little wider so label, glyph and disclosure fit. */
+  --left-collapsed-width: 214px;
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Typography reset ──────────────────────────────────────────────────────
+   The fork letter-spaces nearly every label (220 rules). Inside the chrome,
+   tracking goes back to Inter's own; small uppercase section labels get the
+   modest tracking HIG uses for footnote-caps. */
+.gev-native-wrapper
+  :is(
+    #title-bar,
+    #top-center-actions,
+    #left-panel-stack,
+    #right-context-rail,
+    #command-dock,
+    #key-setup-chip,
+    #key-setup,
+    #toast,
+    #global-loading-status,
+    #traffic-sync-chip,
+    #cctv-sync-chip,
+    #first-run-launcher,
+    #loading-screen,
+    #radio-panel
+  )
+  :is(*, *::before, *::after) {
+  letter-spacing: 0.005em !important;
+}
+
+.gev-native-wrapper
+  :is(
+    .panel-title,
+    .pp-header-label,
+    .data-layer-group-heading,
+    .param-panel-title,
+    .cctv-summary-label,
+    .pp-slider-mini-label,
+    .location-toolbar-label,
+    .gev-voice-kicker,
+    .panel-mini-label
+  ) {
+  font-family: var(--font-sans) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase;
+  color: var(--odin-ink-2) !important;
+  text-shadow: none !important;
+}
+
+/* ── Brand lockup ──────────────────────────────────────────────────────────
+   The raven and the ODIN wordmark; the place line (the HUD) sits under it. */
+.gev-native-wrapper #title-bar {
+  top: 20px;
+  left: 24px;
+}
+
+.gev-native-wrapper #title-bar .title-glow,
+.gev-native-wrapper #title-bar .title-accent,
+.gev-native-wrapper #title-bar .subtitle {
+  display: none;
+}
+
+.gev-native-wrapper #title-bar h1 {
+  gap: 10px;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.28em !important;
+  color: var(--odin-ink);
+  text-shadow: var(--odin-text-shadow);
+}
+
+.gev-native-wrapper #title-bar .title-logo {
+  width: 50px;
+  height: 50px;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 0 10px rgba(255, 34, 71, 0.35)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+.gev-native-wrapper #title-bar .frame-rate-readout {
+  font-size: 11px;
+  color: var(--odin-ink-3);
+}
+
+/* The big "ACTIVE STYLE" readout repeats the dock and the HUD badge. */
+.gev-native-wrapper #style-indicator {
+  display: none;
+}
+
+.gev-native-wrapper #intel-hud .odin-hud-place {
+  top: 72px;
+  left: 26px;
+}
+
+/* ── Top toolbar: one Liquid Glass capsule ────────────────────────────────── */
+.gev-native-wrapper #top-center-actions {
+  top: 18px;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--odin-glass);
+  border: 1px solid var(--odin-hairline);
+  box-shadow: var(--odin-shadow), var(--odin-edge);
+  backdrop-filter: var(--odin-blur);
+  -webkit-backdrop-filter: var(--odin-blur);
+}
+
+.gev-native-wrapper #top-center-actions button {
+  width: 34px;
+  height: 34px;
+  background: transparent;
+  border: 0;
+  color: var(--odin-ink-2);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+.gev-native-wrapper #top-center-actions button:hover,
+.gev-native-wrapper #top-center-actions button:focus-visible {
+  background: var(--odin-fill);
+  color: var(--odin-ink);
+  transform: none;
+}
+
+.gev-native-wrapper #top-center-actions button:active {
+  background: var(--odin-fill-strong);
+  transform: none;
+}
+
+.gev-native-wrapper #top-center-actions .material-symbols-outlined {
+  font-size: 19px;
+}
+
+.gev-native-wrapper #tilt-map-view[aria-pressed='true'] {
+  background: var(--odin-crimson-soft);
+  color: var(--odin-crimson);
+  box-shadow: none;
+}
+
+.gev-native-wrapper .camera-compass-n {
+  color: var(--odin-crimson);
+  font-size: 7px;
+}
+
+/* The share button was an emoji; draw a link glyph instead. */
+.gev-native-wrapper #share-btn .share-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  font-size: 0;
+  background: currentColor;
+  -webkit-mask: var(--odin-icon-link) center / contain no-repeat;
+  mask: var(--odin-icon-link) center / contain no-repeat;
+}
+
+/* ── Glass surfaces: rail panels, dock segments, popovers ─────────────────── */
+.gev-native-wrapper
+  :is(
+    .data-panel-inner,
+    .scene-panel-inner,
+    .cctv-panel-inner,
+    .global-context-panel-inner,
+    #pp-toggles,
+    #command-dock .panel-inner,
+    #command-dock .location-inner
+  ) {
+  background: var(--odin-glass) !important;
+  border: 1px solid var(--odin-hairline) !important;
+  border-radius: var(--panel-radius) !important;
+  box-shadow: var(--odin-shadow), var(--odin-edge) !important;
+  backdrop-filter: var(--odin-blur) !important;
+  -webkit-backdrop-filter: var(--odin-blur) !important;
+}
+
+.gev-native-wrapper .panel-glow {
+  display: none !important;
+}
+
+/* Header row of every rail panel: label, space, disclosure button. */
+.gev-native-wrapper :is(.panel-divider, .param-panel-divider) {
+  background: none !important;
+  box-shadow: none !important;
+}
+
+.gev-native-wrapper :is(.panel-collapse-btn, .pp-collapse-btn) {
+  width: 26px !important;
+  height: 26px !important;
+  flex: none;
+  /* Flex, not grid: the button still holds its old "+"/"◀" text at
+     font-size 0, which grid stacked as a second row under the glyph. */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--odin-fill) !important;
+  color: var(--odin-ink-2) !important;
+  font-size: 0 !important;
+  box-shadow: none !important;
+}
+
+.gev-native-wrapper :is(.panel-collapse-btn, .pp-collapse-btn)::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: var(--odin-icon-chevron) center / contain no-repeat;
+  mask: var(--odin-icon-chevron) center / contain no-repeat;
+  transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Closed panels point down (left rail) or left (right rail, which opens
+   inward); open panels point up. */
+.gev-native-wrapper #right-context-rail .collapsed :is(.panel-collapse-btn, .pp-collapse-btn)::before,
+.gev-native-wrapper #right-context-rail #pp-toggles.collapsed .pp-collapse-btn::before {
+  transform: rotate(90deg);
+}
+
+.gev-native-wrapper .panel-collapsible:not(.collapsed) > * > .panel-header .panel-collapse-btn::before,
+.gev-native-wrapper #pp-toggles:not(.collapsed) .pp-collapse-btn::before,
+.gev-native-wrapper #param-slider-panel:not(.collapsed) #param-panel-collapse-btn::before {
+  transform: rotate(180deg);
+}
+
+.gev-native-wrapper :is(.panel-collapse-btn, .pp-collapse-btn):hover {
+  background: var(--odin-fill-hover) !important;
+  color: var(--odin-ink) !important;
+}
+
+/* Launcher labels get a leading glyph so the rails scan at a glance. */
+.gev-native-wrapper
+  :is(#data-panel, #scene-panel, #cctv-panel, #global-context-panel)
+  > *
+  > .panel-header
+  .panel-title::before,
+.gev-native-wrapper #pp-toggles .pp-header-label::before {
+  content: '';
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  margin: -3px 8px 0 0;
+  vertical-align: middle;
+  background: var(--odin-ink);
+  -webkit-mask: var(--odin-rail-icon) center / contain no-repeat;
+  mask: var(--odin-rail-icon) center / contain no-repeat;
+}
+
+.gev-native-wrapper #data-panel { --odin-rail-icon: var(--odin-icon-layers); }
+.gev-native-wrapper #scene-panel { --odin-rail-icon: var(--odin-icon-film); }
+.gev-native-wrapper #cctv-panel { --odin-rail-icon: var(--odin-icon-camera); }
+.gev-native-wrapper #global-context-panel { --odin-rail-icon: var(--odin-icon-compass); }
+.gev-native-wrapper #pp-toggles { --odin-rail-icon: var(--odin-icon-sliders); }
+
+.gev-native-wrapper
+  :is(#data-panel, #scene-panel, #cctv-panel, #global-context-panel)
+  > *
+  > .panel-header
+  .panel-title,
+.gev-native-wrapper #pp-toggles .pp-header-label {
+  color: var(--odin-ink) !important;
+  font-size: 12px !important;
+  letter-spacing: 0.04em !important;
+}
+
+/* ── Data layers ───────────────────────────────────────────────────────────── */
+.gev-native-wrapper .data-toggle-list {
+  gap: 1px;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.gev-native-wrapper .data-toggle-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.gev-native-wrapper .data-toggle-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.gev-native-wrapper .data-layer-group-heading {
+  margin: 10px 10px 4px !important;
+  padding-top: 10px !important;
+  border-top-color: var(--odin-hairline) !important;
+  font-size: 11px !important;
+  color: var(--odin-ink-3) !important;
+}
+
+.gev-native-wrapper .data-toggle-row {
+  padding: 8px 10px !important;
+  border-radius: 12px !important;
+}
+
+.gev-native-wrapper .data-toggle-row:hover {
+  background: rgba(255, 255, 255, 0.045) !important;
+}
+
+.gev-native-wrapper .data-name {
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  text-transform: none !important;
+  color: var(--odin-ink) !important;
+}
+
+.gev-native-wrapper .data-icon {
+  font-size: 15px !important;
+  filter: saturate(0.85);
+}
+
+.gev-native-wrapper .data-count {
+  font-family: var(--font-sans) !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  color: var(--odin-ink-3) !important;
+}
+
+.gev-native-wrapper .data-toggle-meta {
+  font-family: var(--font-sans) !important;
+  font-size: 11px !important;
+  color: var(--odin-ink-3) !important;
+  text-transform: none !important;
+}
+
+/* The layer switch: a capsule whose colour is the feed's state. */
+.gev-native-wrapper .data-toggle-btn {
+  min-width: 46px;
+  height: 24px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  border: 1px solid transparent !important;
+  background: var(--odin-fill) !important;
+  color: var(--odin-ink-2) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+.gev-native-wrapper .data-toggle-btn:hover {
+  background: var(--odin-fill-hover) !important;
+  color: var(--odin-ink) !important;
+}
+
+.gev-native-wrapper .data-toggle-btn:is([data-feed-state='nominal'], .feed-nominal) {
+  background: rgba(48, 209, 88, 0.18) !important;
+  border-color: rgba(48, 209, 88, 0.42) !important;
+  color: var(--odin-green) !important;
+}
+
+.gev-native-wrapper .data-toggle-btn:is([data-feed-state='loading'], [data-feed-state='enabling'], [data-feed-state='disabling']) {
+  background: rgba(100, 168, 255, 0.16) !important;
+  border-color: rgba(100, 168, 255, 0.4) !important;
+  color: var(--odin-blue) !important;
+}
+
+.gev-native-wrapper .data-toggle-btn:is([data-feed-state='degraded'], [data-feed-state='stale'], [data-feed-state='partial'], [data-feed-state='fallback']) {
+  background: rgba(255, 159, 10, 0.16) !important;
+  border-color: rgba(255, 159, 10, 0.42) !important;
+  color: var(--odin-amber) !important;
+}
+
+.gev-native-wrapper .data-toggle-btn:is([data-feed-state='unavailable'], [data-feed-state='uncertain']) {
+  background: rgba(255, 69, 58, 0.16) !important;
+  border-color: rgba(255, 69, 58, 0.42) !important;
+  color: var(--odin-red) !important;
+}
+
+/* ── Buttons, selects, segmented controls inside panels ────────────────────
+   Filled "gray" buttons (HIG secondary), crimson when switched on. */
+.gev-native-wrapper
+  :is(#left-panel-stack, #right-context-rail, #command-dock, #radio-panel)
+  :is(.scene-btn, .panel-layer-toggle, .cctv-cal-value, .style-btn, .map-stack-chip, .pp-chip, .radio-btn) {
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  background: var(--odin-fill) !important;
+  color: var(--odin-ink) !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+
+.gev-native-wrapper
+  :is(#left-panel-stack, #right-context-rail, #command-dock, #radio-panel)
+  :is(.scene-btn, .panel-layer-toggle, .cctv-cal-value, .style-btn, .map-stack-chip, .pp-chip, .radio-btn):hover:not(:disabled) {
+  background: var(--odin-fill-hover) !important;
+}
+
+.gev-native-wrapper
+  :is(#left-panel-stack, #right-context-rail, #command-dock, #radio-panel)
+  :is(.scene-btn, .panel-layer-toggle, .style-btn, .map-stack-chip, .pp-chip, .radio-btn):is(.active, [aria-pressed='true'], [aria-checked='true']) {
+  background: var(--odin-crimson-soft) !important;
+  border-color: var(--odin-crimson-line) !important;
+  color: #ff6b83 !important;
+}
+
+.gev-native-wrapper
+  :is(#left-panel-stack, #right-context-rail, #command-dock, #radio-panel)
+  :is(.scene-btn, .panel-layer-toggle):disabled {
+  opacity: 0.4;
+}
+
+.gev-native-wrapper .scene-btn-danger {
+  color: var(--odin-red) !important;
+}
+
+.gev-native-wrapper :is(#left-panel-stack, #right-context-rail, #command-dock, #radio-panel, #key-setup) :is(select, input[type='text'], input[type='search']) {
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  background-color: var(--odin-fill) !important;
+  color: var(--odin-ink) !important;
+  font-family: var(--font-sans) !important;
+  box-shadow: none !important;
+}
+
+.gev-native-wrapper :is(#left-panel-stack, #right-context-rail, #command-dock, #radio-panel, #key-setup) :is(input[type='text'], input[type='search']):focus {
+  border-color: var(--odin-crimson-line) !important;
+  outline: none;
+}
+
+/* Segmented controls: a recessed track with a raised selected segment. */
+.gev-native-wrapper .pp-mode-seg {
+  padding: 2px !important;
+  gap: 2px !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  background: var(--odin-fill) !important;
+}
+
+.gev-native-wrapper .pp-mode-seg .pp-mode-btn {
+  border: 0 !important;
+  border-radius: 7px !important;
+  background: transparent !important;
+  color: var(--odin-ink-2) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  box-shadow: none !important;
+}
+
+.gev-native-wrapper .pp-mode-seg .pp-mode-btn:is(.active, [aria-checked='true']) {
+  background: rgba(255, 255, 255, 0.18) !important;
+  color: var(--odin-ink) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* Sliders keep the crimson thumb; values read as secondary labels. */
+.gev-native-wrapper :is(.pp-slider, .gev-quantitative-slider) {
+  accent-color: var(--odin-crimson);
+}
+
+.gev-native-wrapper :is(.pp-slider-value, .gev-slider-value) {
+  font-family: var(--font-sans) !important;
+  font-size: 11px !important;
+  color: var(--odin-ink-2) !important;
+}
+
+/* ── Display panel ─────────────────────────────────────────────────────── */
+.gev-native-wrapper #pp-toggles .pp-toggle-group {
+  border-radius: 14px !important;
+  border: 1px solid var(--odin-hairline) !important;
+  background: rgba(255, 255, 255, 0.025) !important;
+  box-shadow: none !important;
+}
+
+.gev-native-wrapper #pp-toggles .pp-label {
+  font-family: var(--font-sans) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+/* Display rows read like a Settings list: label on the left, a switch on
+   the right. The mixed emoji/glyph icons are dropped. */
+.gev-native-wrapper #pp-toggles .pp-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start !important;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: transparent !important;
+  color: var(--odin-ink) !important;
+  text-transform: none;
+}
+
+.gev-native-wrapper #pp-toggles .pp-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+.gev-native-wrapper #pp-toggles .pp-toggle-btn .pp-icon {
+  display: none !important;
+}
+
+.gev-native-wrapper #pp-toggles .pp-toggle-btn .pp-label {
+  color: var(--odin-ink) !important;
+  text-transform: uppercase;
+}
+
+.gev-native-wrapper #pp-toggles .pp-toggle-btn::after {
+  content: '';
+  flex: none;
+  margin-left: auto;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 11px 50%, #fff 8.5px, transparent 9px),
+    rgba(120, 120, 128, 0.36);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  transition: background 0.2s ease;
+}
+
+.gev-native-wrapper #pp-toggles .pp-toggle-btn:is(.active, [aria-pressed='true'])::after {
+  background:
+    radial-gradient(circle at 27px 50%, #fff 8.5px, transparent 9px),
+    var(--odin-crimson);
+}
+
+.gev-native-wrapper #pp-toggles .pp-slider-row,
+.gev-native-wrapper #pp-toggles .param-slider-row {
+  border-top: 1px solid var(--odin-hairline) !important;
+  background: transparent !important;
+}
+
+.gev-native-wrapper #param-slider-panel {
+  border-radius: 14px !important;
+  border: 1px solid var(--odin-hairline) !important;
+  background: rgba(255, 255, 255, 0.025) !important;
+  box-shadow: none !important;
+}
+
+/* ── Context panel ─────────────────────────────────────────────────────── */
+.gev-native-wrapper .context-mode-button {
+  border-radius: 12px !important;
+  border: 1px solid transparent !important;
+  background: var(--odin-fill) !important;
+  color: var(--odin-ink) !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+.gev-native-wrapper .context-mode-button:hover {
+  background: var(--odin-fill-hover) !important;
+}
+
+.gev-native-wrapper .context-mode-button[aria-selected='true'] {
+  background: var(--odin-crimson-soft) !important;
+  border-color: var(--odin-crimson-line) !important;
+  color: #ff6b83 !important;
+}
+
+.gev-native-wrapper .context-mode-button .material-symbols-outlined {
+  color: inherit !important;
+}
+
+/* Empty states and nested cards: quiet, neutral surfaces. */
+.gev-native-wrapper
+  :is(
+    .context-mode-standby,
+    .military-awareness-standby,
+    .space-mission-roster,
+    #space-mission-panel-host .space-mission-roster,
+    .radio-station-card,
+    #radio-panel .radio-panel-inner,
+    .cctv-calibration-block
+  ) {
+  border: 1px solid var(--odin-hairline) !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.gev-native-wrapper :is(.context-mode-standby, .military-awareness-standby) {
+  border-style: dashed !important;
+}
+
+.gev-native-wrapper
+  :is(.context-mode-standby, .military-awareness-standby, .space-mission-roster-header, .space-mission-roster-empty)
+  :is(strong, span, output),
+.gev-native-wrapper :is(.context-mode-standby, .military-awareness-standby, .space-mission-roster-empty) {
+  font-family: var(--font-sans) !important;
+  color: var(--odin-ink-2) !important;
+  text-shadow: none !important;
+}
+
+.gev-native-wrapper :is(.context-mode-standby, .military-awareness-standby) strong {
+  color: var(--odin-ink) !important;
+}
+
+.gev-native-wrapper #right-context-rail :is(.space-mission-roster-header) {
+  border-bottom-color: var(--odin-hairline) !important;
+}
+
+.gev-native-wrapper .context-radio-toggle {
+  border-radius: 999px !important;
+  border: 0 !important;
+  background: var(--odin-fill) !important;
+  color: var(--odin-ink-2) !important;
+  box-shadow: none !important;
+}
+
+.gev-native-wrapper .radio-layer-state {
+  font-family: var(--font-sans) !important;
+  color: var(--odin-ink-3) !important;
+  text-shadow: none !important;
+}
+
+/* ── CCTV ─────────────────────────────────────────────────────────────── */
+.gev-native-wrapper .cctv-frame-wrap {
+  border-radius: 12px !important;
+  border: 1px solid var(--odin-hairline) !important;
+  background: #000 !important;
+  box-shadow: none !important;
+}
+
+.gev-native-wrapper :is(#cctv-source-badge, #cctv-quality-chip) {
+  border-radius: 999px !important;
+  border: 1px solid var(--odin-hairline) !important;
+  background: var(--odin-fill) !important;
+  color: var(--odin-ink-2) !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+
+.gev-native-wrapper #cctv-source-badge[data-frame-state='error'] {
+  color: var(--odin-red) !important;
+}
+
+.gev-native-wrapper :is(#cctv-meta, #cctv-summary, #scene-status) {
+  font-family: var(--font-sans) !important;
+  color: var(--odin-ink-2) !important;
+  text-shadow: none !important;
+}
+
+.gev-native-wrapper .scene-progress {
+  border-radius: 999px !important;
+  border: 0 !important;
+  background: var(--odin-fill) !important;
+  overflow: hidden;
+}
+
+.gev-native-wrapper #scene-progress-fill {
+  background: var(--odin-crimson) !important;
+  box-shadow: none !important;
+}
+
+/* Rows for layers that are off have no count to show. */
+.gev-native-wrapper .data-toggle-row:has(.data-toggle-btn[data-feed-state='off']) .data-count {
+  display: none !important;
+}
+
+/* Launcher headers: everything fits on one line. */
+.gev-native-wrapper :is(.panel-header, .pp-header-row) {
+  gap: 8px !important;
+}
+
+.gev-native-wrapper :is(.panel-header .panel-title, .pp-header-label) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Bottom dock ─────────────────────────────────────────────────────────── */
+.gev-native-wrapper #command-dock .dock-tray-toggle .panel-title,
+.gev-native-wrapper #command-dock .location-toolbar-label {
+  color: var(--odin-ink) !important;
+  font-size: 12px !important;
+}
+
+.gev-native-wrapper #gev-voice-control {
+  border-radius: 20px !important;
+  border: 1px solid var(--odin-hairline) !important;
+  background: var(--odin-glass) !important;
+  box-shadow: var(--odin-shadow), var(--odin-edge) !important;
+  backdrop-filter: var(--odin-blur) !important;
+  -webkit-backdrop-filter: var(--odin-blur) !important;
+}
+
+/* No underlines under the dock labels; the mic needs no "ON/OFF" caption. */
+.gev-native-wrapper #command-dock :is(#location-bar .location-toolbar, #control-panel .panel-header)::after,
+.gev-native-wrapper #command-dock :is(.panel-title, .location-toolbar-label)::after {
+  display: none !important;
+}
+
+.gev-native-wrapper #command-dock .gev-mic-label {
+  display: none !important;
+}
+
+.gev-native-wrapper #command-dock .gev-mic-orbit {
+  border-color: var(--odin-hairline-strong) !important;
+  background: var(--odin-fill) !important;
+  box-shadow: none !important;
+}
+
+.gev-native-wrapper #command-dock .gev-voice-visualizer {
+  border-bottom: 0 !important;
+}
+
+/* The voice caption (an agent from The Business answering, src/lib/odin/agentVoice.ts): what was heard, who is
+   answering and what they said, above the microphone where the help tray sits. */
+.gev-native-wrapper #gev-voice-control .gev-voice-caption {
+  position: absolute;
+  bottom: calc(100% + 0.7rem);
+  left: 50%;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 12rem;
+  max-width: min(24rem, calc(100vw - 2rem));
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--odin-hairline-strong);
+  border-radius: 12px;
+  background: var(--odin-glass-solid);
+  -webkit-backdrop-filter: var(--odin-blur);
+  backdrop-filter: var(--odin-blur);
+  box-shadow: var(--odin-shadow), var(--odin-edge);
+  font-family: var(--font-sans);
+  text-align: left;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(-50%);
+  transition: opacity 180ms ease, visibility 180ms ease;
+}
+
+.gev-native-wrapper #gev-voice-control .gev-voice-caption[data-shown] {
+  opacity: 1;
+  visibility: visible;
+}
+
+.gev-native-wrapper #command-dock.dock-has-pinned-tray #gev-voice-control .gev-voice-caption {
+  bottom: calc(100% + 1.7rem + var(--dock-pinned-stack-height));
+}
+
+/* The caption takes the help tray's place while it shows. */
+.gev-native-wrapper #gev-voice-control:has(.gev-voice-caption[data-shown]) .gev-voice-help-tray {
+  display: none;
+}
+
+.gev-native-wrapper #gev-voice-control .gev-voice-caption__who {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--odin-ink-2);
+}
+
+.gev-native-wrapper #gev-voice-control .gev-voice-caption[data-tone='hint'] .gev-voice-caption__who {
+  color: var(--odin-amber);
+}
+
+.gev-native-wrapper #gev-voice-control .gev-voice-caption__text {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--odin-ink);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gev-native-wrapper #gev-voice-control .gev-voice-caption {
+    transition: none;
+  }
+}
+
+/* Meter bars: neutral at rest, amber while you speak, crimson while Odin does. */
+.gev-native-wrapper #command-dock .gev-voice-visualizer span {
+  background: rgba(235, 235, 245, 0.42) !important;
+  box-shadow: none !important;
+}
+
+.gev-native-wrapper #command-dock #gev-voice-control[data-speaker='user'] .gev-voice-visualizer span {
+  background: var(--odin-amber) !important;
+}
+
+.gev-native-wrapper #command-dock #gev-voice-control[data-speaker='ai'] .gev-voice-visualizer span {
+  background: var(--odin-crimson) !important;
+}
+
+.gev-native-wrapper #command-dock .gev-voice-tier-btn {
+  border-radius: 999px !important;
+  border: 0 !important;
+  background: var(--odin-fill) !important;
+  color: var(--odin-ink-2) !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+.gev-native-wrapper #command-dock .gev-voice-cost-value {
+  font-family: var(--font-sans) !important;
+  color: var(--odin-ink-3) !important;
+  text-shadow: none !important;
+}
+
+/* Closed Display launcher: only its header shows (restated because the
+   rows above are flex). */
+.gev-native-wrapper #pp-toggles.collapsed :is(.pp-toggle-group, #clean-view-toggle, #param-slider-panel) {
+  display: none !important;
+}
+
+.gev-native-wrapper :is(#gev-voice-status, #gev-voice-detail, .gev-mic-label) {
+  font-family: var(--font-sans) !important;
+  color: var(--odin-ink-2) !important;
+  text-shadow: none !important;
+}
+
+/* ── Key setup chip and toasts ──────────────────────────────────────────── */
+.gev-native-wrapper #key-setup-chip {
+  border-radius: 999px !important;
+  border: 1px solid var(--odin-hairline) !important;
+  background: var(--odin-glass) !important;
+  color: var(--odin-ink-2) !important;
+  box-shadow: var(--odin-shadow), var(--odin-edge) !important;
+  backdrop-filter: var(--odin-blur) !important;
+  -webkit-backdrop-filter: var(--odin-blur) !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+  text-shadow: none !important;
+}
+
+.gev-native-wrapper #key-setup-chip:hover {
+  color: var(--odin-ink) !important;
+  border-color: var(--odin-hairline-strong) !important;
+}
+
+.gev-native-wrapper :is(#toast, #global-loading-status, #traffic-sync-chip, #cctv-sync-chip) {
+  border-radius: 999px !important;
+  border: 1px solid var(--odin-hairline) !important;
+  background: var(--odin-glass-solid) !important;
+  color: var(--odin-ink) !important;
+  font-family: var(--font-sans) !important;
+  box-shadow: var(--odin-shadow) !important;
+  backdrop-filter: var(--odin-blur) !important;
+  -webkit-backdrop-filter: var(--odin-blur) !important;
+  text-shadow: none !important;
+}
+
+.gev-native-wrapper #key-setup-chip .material-symbols-outlined {
+  color: var(--odin-crimson) !important;
+  text-shadow: none !important;
+}
+
+/* No leftover glows on active Display rows; the lone Clean UI row gets the
+   same card as its neighbours. */
+.gev-native-wrapper #pp-toggles .pp-toggle-btn {
+  box-shadow: none !important;
+}
+
+.gev-native-wrapper #pp-toggles > .pp-toggle-btn {
+  border: 1px solid var(--odin-hairline) !important;
+  border-radius: 14px !important;
+  background: rgba(255, 255, 255, 0.025) !important;
+}
+
+/* ── Sheets: key setup and first launch ────────────────────────────────── */
+.gev-native-wrapper :is(#key-setup, #first-run-launcher) {
+  border-radius: 22px !important;
+  border: 1px solid var(--odin-hairline-strong) !important;
+  background: rgba(22, 23, 29, 0.92) !important;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), var(--odin-edge) !important;
+  backdrop-filter: var(--odin-blur) !important;
+  -webkit-backdrop-filter: var(--odin-blur) !important;
+  color: var(--odin-ink) !important;
+  font-family: var(--font-sans) !important;
+}
+
+.gev-native-wrapper :is(.key-setup-scanline, .first-run-scanline) {
+  display: none !important;
+}
+
+.gev-native-wrapper :is(.key-setup-kicker, .first-run-kicker) {
+  font-family: var(--font-sans) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
+  color: var(--odin-crimson) !important;
+  text-shadow: none !important;
+}
+
+.gev-native-wrapper :is(#key-setup-title, #first-run-title) {
+  font-family: var(--font-sans) !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em !important;
+  color: var(--odin-ink) !important;
+  text-shadow: none !important;
+}
+
+.gev-native-wrapper :is(#key-setup-description, #first-run-description, .key-setup-note, .first-run-note, .key-setup-hint, .first-run-footer) {
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+  color: var(--odin-ink-2) !important;
+  text-transform: none !important;
+  text-shadow: none !important;
+}
+
+.gev-native-wrapper :is(.key-setup-note, .first-run-note, .key-setup-hint, .first-run-footer) {
+  font-size: 12px !important;
+  color: var(--odin-ink-3) !important;
+}
+
+.gev-native-wrapper .key-setup-close {
+  border-radius: 999px !important;
+  border: 0 !important;
+  background: var(--odin-fill) !important;
+  color: var(--odin-ink-2) !important;
+}
+
+/* Key rows and welcome choices: grouped list cells. */
+.gev-native-wrapper :is(.key-setup-row, .first-run-choices > button) {
+  border-radius: 14px !important;
+  border: 1px solid var(--odin-hairline) !important;
+  background: rgba(255, 255, 255, 0.035) !important;
+  box-shadow: none !important;
+  color: var(--odin-ink) !important;
+  font-family: var(--font-sans) !important;
+}
+
+.gev-native-wrapper .first-run-choices > button:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-color: var(--odin-hairline-strong) !important;
+}
+
+.gev-native-wrapper .first-run-choices > button strong,
+.gev-native-wrapper .key-setup-row-head strong {
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+  color: var(--odin-ink) !important;
+  text-shadow: none !important;
+}
+
+.gev-native-wrapper .first-run-choices > button small,
+.gev-native-wrapper .key-setup-unlocks {
+  font-family: var(--font-sans) !important;
+  font-size: 12px !important;
+  color: var(--odin-ink-2) !important;
+  text-transform: none !important;
+}
+
+.gev-native-wrapper .first-run-choices > button .material-symbols-outlined {
+  color: var(--odin-crimson) !important;
+  text-shadow: none !important;
+}
+
+.gev-native-wrapper .first-run-choices > button .first-run-arrow {
+  color: var(--odin-ink-3) !important;
+}
+
+.gev-native-wrapper .key-setup-get {
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+  color: var(--odin-crimson) !important;
+  text-shadow: none !important;
+}
+
+.gev-native-wrapper .key-setup-fields input {
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  background: var(--odin-fill) !important;
+  color: var(--odin-ink) !important;
+  font-family: var(--font-sans) !important;
+}
+
+.gev-native-wrapper .key-setup-fields input:focus {
+  border-color: var(--odin-crimson-line) !important;
+  outline: none;
+}
+
+.gev-native-wrapper .key-setup-remove {
+  border-radius: 999px !important;
+  border: 1px solid rgba(255, 69, 58, 0.4) !important;
+  background: transparent !important;
+  color: var(--odin-red) !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 600 !important;
+}
+
+.gev-native-wrapper .key-setup-remove[data-armed] {
+  background: var(--odin-red) !important;
+  border-color: var(--odin-red) !important;
+  color: #fff !important;
+}
+
+.gev-native-wrapper .key-setup-apply {
+  border-radius: 999px !important;
+  border: 0 !important;
+  background: var(--odin-crimson) !important;
+  color: #fff !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  text-transform: none !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
+  text-shadow: none !important;
+}
+
+.gev-native-wrapper :is(.key-setup-external, .key-setup-exposed) {
+  border-radius: 999px !important;
+  border-color: var(--odin-hairline-strong) !important;
+  color: var(--odin-ink-2) !important;
+  font-family: var(--font-sans) !important;
+  text-transform: none !important;
+}
+
+.gev-native-wrapper .key-setup-row[data-set='true'] .key-setup-led {
+  background: var(--odin-green) !important;
+  box-shadow: none !important;
+}
+
+/* ── Loading screen ─────────────────────────────────────────────────────── */
+.gev-native-wrapper #loading-screen {
+  background: radial-gradient(120% 90% at 50% 45%, #0d0e12 0%, #030406 70%) !important;
+}
+
+.gev-native-wrapper #loading-screen h2 {
+  font-family: var(--font-sans) !important;
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.3em !important;
+  color: var(--odin-ink) !important;
+  text-shadow: none !important;
+}
+
+.gev-native-wrapper #loading-screen .title-accent {
+  display: none;
+}
+
+.gev-native-wrapper #loading-screen .loader-status {
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  color: var(--odin-ink-3) !important;
+  text-transform: none !important;
+}
+
+/* ── Icons (inline SVG masks, drawn to match SF Symbols weights) ─────────── */
+.gev-native-wrapper {
+  --odin-icon-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  --odin-icon-link: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5'/%3E%3C/svg%3E");
+  --odin-icon-layers: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3 2.5 8 12 13l9.5-5L12 3Z'/%3E%3Cpath d='m2.5 12.5 9.5 5 9.5-5' stroke-linecap='round'/%3E%3Cpath d='m2.5 16.5 9.5 5 9.5-5' stroke-linecap='round'/%3E%3C/svg%3E");
+  --odin-icon-film: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='3'/%3E%3Cpath d='M10 9.5v5l4.5-2.5L10 9.5Z' fill='black'/%3E%3C/svg%3E");
+  --odin-icon-camera: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='2.5' y='6.5' width='13' height='11' rx='2.5'/%3E%3Cpath d='m15.5 10.5 6-3.5v10l-6-3.5'/%3E%3C/svg%3E");
+  --odin-icon-compass: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='m15.5 8.5-2 5-5 2 2-5 5-2Z' fill='black'/%3E%3C/svg%3E");
+  --odin-icon-sliders: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 7h10M18 7h2M4 17h2M10 17h10'/%3E%3Ccircle cx='16' cy='7' r='2.2'/%3E%3Ccircle cx='8' cy='17' r='2.2'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gev-native-wrapper :is(.panel-collapse-btn, .pp-collapse-btn)::before {
+    transition: none;
+  }
+}
+
+/* ── LiferOS viewport chrome (GodsEyeViewport.tsx) ─────────────────────── */
+.gev-native-wrapper .odin-fullscreen-btn {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 10000;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--odin-hairline);
+  background: var(--odin-glass);
+  color: var(--odin-ink-2);
+  box-shadow: var(--odin-shadow), var(--odin-edge);
+  backdrop-filter: var(--odin-blur);
+  -webkit-backdrop-filter: var(--odin-blur);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.gev-native-wrapper .odin-fullscreen-btn:hover {
+  background: rgba(40, 41, 48, 0.72);
+  color: var(--odin-ink);
+}
+
+.gev-native-wrapper .odin-viewport-state {
+  position: absolute;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 1rem;
+  background: radial-gradient(120% 90% at 50% 45%, #0d0e12 0%, #030406 70%);
+  color: var(--odin-ink-3);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.gev-native-wrapper .odin-viewport-error {
+  pointer-events: auto;
+  color: var(--odin-ink-2);
+}
+
+.gev-native-wrapper .odin-viewport-error strong {
+  color: var(--odin-ink);
+  font-size: 15px;
+}
+
+/* In the embedded panel (narrower than full screen) the position readout
+   would run into the centered dock; lift it above the dock instead. The
+   wrapper is a size container (GodsEyeViewport.tsx), so this follows the
+   panel, not the browser window. */
+@container (max-width: 1320px) {
+  .gev-native-wrapper #intel-hud .odin-hud-readout {
+    bottom: 104px;
+  }
+
+  /* Map credits (required attribution) wrap inside the left column instead
+     of running under the dock. */
+  .gev-native-wrapper #cesium-credits {
+    max-width: calc(50cqw - 236px) !important;
+    line-height: 1.5;
+  }
+
+  .gev-native-wrapper #cesium-credits :is(.cesium-credit-logoContainer, .cesium-credit-textContainer) {
+    display: block !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* Very narrow panels: the place line gives way to the toolbar. */
+@container (max-width: 900px) {
+  .gev-native-wrapper #intel-hud .odin-hud-place {
+    max-width: 30cqw;
+  }
+}
+
+/* Clean UI's way back: one glass capsule, top centre. */
+.gev-native-wrapper #clean-view-exit {
+  border-radius: 999px !important;
+  border: 1px solid var(--odin-hairline) !important;
+  background: var(--odin-glass) !important;
+  color: var(--odin-ink) !important;
+  font-family: var(--font-sans) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  padding: 9px 16px !important;
+  box-shadow: var(--odin-shadow), var(--odin-edge) !important;
+  backdrop-filter: var(--odin-blur) !important;
+  -webkit-backdrop-filter: var(--odin-blur) !important;
+}
+
+/* The story card (src/lib/odin/storyCard.ts): what an agent or a playing scene explains — title, narration,
+   pictures and news — on the left, under Data layers and Scenes, inside Odin's frame so fullscreen shows it. */
+.gev-native-wrapper .odin-story {
+  position: absolute;
+  left: 1rem;
+  top: 19.5rem;
+  bottom: 7rem;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  box-sizing: border-box;
+  width: min(21rem, calc(46% - 1rem));
+  max-height: fit-content;
+  padding: 0.75rem 0.85rem 0.85rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--odin-hairline-strong);
+  border-radius: 14px;
+  background: var(--odin-glass-solid);
+  -webkit-backdrop-filter: var(--odin-blur);
+  backdrop-filter: var(--odin-blur);
+  box-shadow: var(--odin-shadow), var(--odin-edge);
+  font-family: var(--font-sans);
+  color: var(--odin-ink);
+  animation: odin-story-in 180ms ease both;
+}
+
+@keyframes odin-story-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.gev-native-wrapper .odin-story__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.gev-native-wrapper .odin-story__titles {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.gev-native-wrapper .odin-story__step {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--odin-ink-2);
+}
+
+.gev-native-wrapper .odin-story__title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--odin-ink);
+  overflow-wrap: anywhere;
+}
+
+.gev-native-wrapper .odin-story__close {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--odin-fill);
+  color: var(--odin-ink-2);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.gev-native-wrapper .odin-story__close:hover {
+  background: var(--odin-fill-hover);
+  color: var(--odin-ink);
+}
+
+.gev-native-wrapper .odin-story__figure {
+  margin: 0;
+}
+
+.gev-native-wrapper .odin-story__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 10px;
+  background: var(--odin-fill);
+  cursor: zoom-in;
+}
+
+.gev-native-wrapper .odin-story__caption {
+  margin-top: 0.3rem;
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: var(--odin-ink-3);
+  overflow-wrap: anywhere;
+}
+
+.gev-native-wrapper .odin-story__thumbs {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+  overflow-x: auto;
+}
+
+.gev-native-wrapper .odin-story__thumb {
+  flex: none;
+  width: 3.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border: 1px solid var(--odin-hairline);
+  border-radius: 6px;
+  background: var(--odin-fill);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.gev-native-wrapper .odin-story__thumb[aria-pressed='true'] {
+  border-color: var(--odin-crimson-line);
+}
+
+.gev-native-wrapper .odin-story__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gev-native-wrapper .odin-story__text {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--odin-ink);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.gev-native-wrapper .odin-story__label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--odin-ink-2);
+}
+
+.gev-native-wrapper .odin-story__news {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gev-native-wrapper .odin-story__news li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.gev-native-wrapper .odin-story__link {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--odin-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.gev-native-wrapper .odin-story__link:hover,
+.gev-native-wrapper .odin-story__link:focus-visible {
+  color: var(--odin-blue);
+  text-decoration: underline;
+}
+
+.gev-native-wrapper .odin-story__meta {
+  font-size: 0.6875rem;
+  color: var(--odin-ink-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gev-native-wrapper .odin-story {
+    animation: none;
+  }
+}

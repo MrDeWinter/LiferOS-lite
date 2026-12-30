@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="100%" height="100%" role="img" aria-labelledby="odin-logo-title">
+  <title id="odin-logo-title">Odin — Raven Intelligence</title>
+  <defs>
+    <!-- Intense Crimson Eye Glow Filter -->
+    <filter id="odin-scar-bloom" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur1" />
+      <feGaussianBlur in="SourceGraphic" stdDeviation="15" result="blur2" />
+      <feGaussianBlur in="SourceGraphic" stdDeviation="28" result="blur3" />
+      <feMerge>
+        <feMergeNode in="blur3" />
+        <feMergeNode in="blur2" />
+        <feMergeNode in="blur1" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- Radial Crimson Glow for Eye Core -->
+    <radialGradient id="odin-eye-halo" cx="440" cy="385" r="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff264a" stop-opacity="0.9" />
+      <stop offset="25%" stop-color="#ff052b" stop-opacity="0.75" />
+      <stop offset="60%" stop-color="#e60026" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#ff002f" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Luminous Titanium/Cyan-Slate Rim Lighting for dark mode contrast -->
+    <linearGradient id="odin-rim-light" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#c2d7f5" />
+      <stop offset="25%" stop-color="#7a97c2" />
+      <stop offset="55%" stop-color="#d4e4fc" />
+      <stop offset="80%" stop-color="#6a86ad" />
+      <stop offset="100%" stop-color="#9eb6db" />
+    </linearGradient>
+
+    <!-- Deep Volumetric Cyber Obsidian Fill -->
+    <linearGradient id="odin-cyber-obsidian" x1="20%" y1="15%" x2="80%" y2="85%">
+      <stop offset="0%" stop-color="#1e2535" />
+      <stop offset="30%" stop-color="#141924" />
+      <stop offset="70%" stop-color="#0a0d14" />
+      <stop offset="100%" stop-color="#171e2c" />
+    </linearGradient>
+
+    <!-- Hexagonal Crest Frame Gradient -->
+    <linearGradient id="odin-crest-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1c2434" />
+      <stop offset="45%" stop-color="#101520" />
+      <stop offset="75%" stop-color="#090c13" />
+      <stop offset="100%" stop-color="#161c28" />
+    </linearGradient>
+
+    <style>
+      .odin-silhouette {
+        fill: url(#odin-cyber-obsidian);
+        stroke: url(#odin-rim-light);
+        stroke-width: 2.6;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+        filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.75));
+      }
+      .odin-crest-line {
+        fill: url(#odin-crest-grad);
+        stroke: url(#odin-rim-light);
+        stroke-width: 2.6;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .odin-facet-line {
+        fill: none;
+        stroke: #96b2d6;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        opacity: 0.7;
+      }
+      .odin-eye-glow {
+        fill: url(#odin-eye-halo);
+        mix-blend-mode: screen;
+        animation: odinPulseEye 3.2s ease-in-out infinite;
+      }
+      .odin-eye-scar {
+        fill: #ff2247;
+        filter: url(#odin-scar-bloom);
+      }
+      .odin-beak-idle {
+        display: block;
+      }
+      .odin-beak-speaking {
+        display: none;
+      }
+      .odin-speaking .odin-beak-idle {
+        display: none !important;
+      }
+      .odin-speaking .odin-beak-speaking {
+        display: block !important;
+      }
+      .odin-speech-shard {
+        fill: #ff2040;
+        filter: url(#odin-scar-bloom);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+      }
+      .odin-speaking .odin-speech-shard {
+        opacity: 0.95;
+        animation: odinSoundShardPulse 0.45s ease-in-out infinite alternate;
+      }
+      @keyframes odinPulseEye {
+        0%, 100% { opacity: 0.85; transform: scale(1); }
+        50% { opacity: 1; transform: scale(1.18); }
+      }
+      @keyframes odinSoundShardPulse {
+        0% { transform: translate(0, 0) scale(0.9); opacity: 0.5; }
+        100% { transform: translate(-14px, -4px) scale(1.18); opacity: 1; }
+      }
+      /* Adaptive Light Mode overrides when inside light containers */
+      .light-theme .odin-silhouette,
+      .light-mode .odin-silhouette,
+      [data-theme="light"] .odin-silhouette,
+      .bg-white .odin-silhouette,
+      .bg-light .odin-silhouette {
+        fill: #07090e !important;
+        stroke: #07090e !important;
+        stroke-width: 1px !important;
+        filter: none !important;
+      }
+      .light-theme .odin-crest-line,
+      .light-mode .odin-crest-line,
+      [data-theme="light"] .odin-crest-line,
+      .bg-white .odin-crest-line,
+      .bg-light .odin-crest-line {
+        fill: #07090e !important;
+        stroke: #07090e !important;
+        stroke-width: 1px !important;
+      }
+      .light-theme .odin-facet-line,
+      .light-mode .odin-facet-line,
+      [data-theme="light"] .odin-facet-line,
+      .bg-white .odin-facet-line,
+      .bg-light .odin-facet-line {
+        stroke: rgba(255, 255, 255, 0.28) !important;
+        opacity: 0.35 !important;
+      }
+    </style>
+  </defs>
+
+  <!-- 1. Left Hexagon Crest Frame with Lightning Bolt Notch (99.49% Mockup Match) -->
+  <path
+    id="odin_crest_left"
+    class="odin-crest-line"
+    d="M 199,408 L 168,659 L 198,586 L 199,665 L 201,682 L 307,746 L 409,831 L 453,866 L 379,746 L 239,661 L 238,393 L 200,545 Z"
+  />
+
+  <!-- 2a. Integrated Crest Frame & Raven Silhouette (Idle / Closed Beak) -->
+  <path
+    id="odin_crest_and_body_idle"
+    class="odin-silhouette odin-beak-idle"
+    fill-rule="evenodd"
+    d="
+      M 512,121 L 400,190 L 302,299 L 511,164 L 786,335 L 784,461 L 744,432 L 681,359 L 684,358 L 713,366 L 709,362 L 664,328 L 603,295 L 616,294 L 640,295 L 576,267 L 554,263 L 516,259 L 510,257 L 534,238 L 504,244 L 460,255 L 430,266 L 411,277 L 395,290 L 380,307 L 368,326 L 346,374 L 346,391 L 349,399 L 350,406 L 330,437 L 318,453 L 328,447 L 329,449 L 317,469 L 309,486 L 303,502 L 299,518 L 297,537 L 299,556 L 303,572 L 309,586 L 315,564 L 318,561 L 334,553 L 357,536 L 406,489 L 408,488 L 431,489 L 433,491 L 438,511 L 438,517 L 383,604 L 399,593 L 417,583 L 399,615 L 391,640 L 386,668 L 384,699 L 405,662 L 406,676 L 405,677 L 404,712 L 416,759 L 455,829 L 460,833 L 512,863 L 602,810 L 607,806 L 614,804 L 551,872 L 819,713 L 712,748 L 709,748 L 814,687 L 824,680 L 824,605 L 855,335 L 825,408 L 823,313 Z
+      M 823,448 L 824,497 L 822,509 L 814,498 L 814,494 L 819,471 L 821,454 Z
+    "
+  />
+
+  <!-- 2b. Integrated Crest Frame & Raven Silhouette (Speaking / Open Beak Matching Mockup) -->
+  <path
+    id="odin_crest_and_body_speaking"
+    class="odin-silhouette odin-beak-speaking"
+    fill-rule="evenodd"
+    d="
+      M 512,121 L 400,190 L 302,299 L 511,164 L 786,335 L 784,461 L 744,432 L 681,359 L 684,358 L 713,366 L 709,362 L 664,328 L 603,295 L 616,294 L 640,295 L 576,267 L 554,263 L 516,259 L 510,257 L 534,238 L 504,244 L 460,255 L 430,266 L 411,277 L 407,311 L 331,319 L 287,335 L 275,343 L 255,363 L 248,382 L 249,385 L 282,369 L 353,370 L 407,377 L 439,393 L 420,405 L 373,414 L 320,434 L 321,431 L 362,412 L 425,394 L 392,380 L 355,375 L 369,383 L 380,394 L 347,408 L 315,425 L 290,442 L 271,460 L 324,460 L 371,448 L 376,448 L 385,454 L 393,473 L 367,518 L 391,499 L 393,500 L 374,531 L 359,585 L 379,560 L 380,570 L 383,604 L 399,593 L 417,583 L 399,615 L 391,640 L 386,668 L 384,699 L 405,662 L 406,676 L 405,677 L 404,712 L 416,759 L 455,829 L 460,833 L 512,863 L 602,810 L 607,806 L 614,804 L 551,872 L 819,713 L 712,748 L 709,748 L 814,687 L 824,680 L 824,605 L 855,335 L 825,408 L 823,313 Z
+      M 823,448 L 824,497 L 822,509 L 814,498 L 814,494 L 819,471 L 821,454 Z
+    "
+  />
+
+  <!-- 3. Internal Feather Facets & Beak Detail Lines (for Dark Mode Clarity) -->
+  <path class="odin-facet-line odin-beak-idle" d="M 411,277 Q 360,330 320,440 T 298,549 L 309,586" />
+  <path class="odin-facet-line odin-beak-idle" d="M 309,586 Q 340,550 370,520 L 406,489" />
+  <path class="odin-facet-line odin-beak-speaking" d="M 368,326 Q 300,340 255,363" />
+  <ellipse class="odin-facet-line odin-beak-speaking" cx="320" cy="340" rx="3.5" ry="1.8" transform="rotate(-25 320 340)" fill="#b8ceee" opacity="0.8" />
+  <path class="odin-facet-line odin-beak-speaking" d="M 420,405 Q 350,430 271,460" />
+  <path class="odin-facet-line odin-beak-speaking" d="M 271,460 L 324,460 L 371,448" />
+  <path class="odin-facet-line odin-beak-speaking" d="M 425,394 L 320,434" stroke="#ff4d6d" opacity="0.85" />
+  <path class="odin-facet-line" d="M 534,238 Q 500,280 460,320" />
+  <path class="odin-facet-line" d="M 640,295 Q 590,320 540,350" />
+  <path class="odin-facet-line" d="M 713,366 Q 650,380 600,400" />
+  <path class="odin-facet-line" d="M 438,517 L 410,560 L 383,604" />
+  <path class="odin-facet-line" d="M 417,583 L 405,620 L 386,668" />
+  <path class="odin-facet-line" d="M 455,829 Q 490,780 500,720" />
+
+  <!-- 4. Articulated Head Overlay (Subtle Predatory Tilt ±2.2 deg) -->
+  <g id="raven_head" style="transform-origin: 520px 390px;">
+    <!-- 5. Glowing Crimson Eye & Vertical Lightning Scar (Follows Cursor Directly, NO second light) -->
+    <g id="raven_eye" style="transform-origin: 440px 385px;">
+      <!-- Radial Halo Glow -->
+      <circle
+        id="raven_eye_glow"
+        class="odin-eye-glow"
+        cx="440"
+        cy="385"
+        r="80"
+      />
+
+      <!-- Iconic Vertical Razor Lightning Scar (99.49% Mockup Match) -->
+      <path
+        id="raven_eye_scar"
+        class="odin-eye-scar"
+        d="M 413,312 L 415,329 L 415,346 L 410,365 L 406,374 L 405,382 L 403,385 L 403,393 L 404,398 L 408,404 L 408,407 L 413,407 L 414,406 L 417,409 L 420,410 L 440,412 L 444,415 L 448,416 L 454,421 L 457,422 L 457,425 L 459,423 L 459,426 L 461,428 L 460,430 L 463,432 L 463,434 L 467,443 L 470,447 L 477,464 L 473,449 L 472,440 L 470,437 L 470,430 L 468,427 L 469,421 L 467,420 L 467,414 L 465,412 L 463,407 L 464,402 L 463,388 L 466,377 L 466,361 L 465,357 L 461,351 L 465,346 L 457,347 L 453,346 L 452,344 L 438,343 L 432,341 L 424,340 L 421,336 L 422,335 L 417,325 Z"
+      />
+
+      <!-- Pupil Glint Hotspot Core -->
+      <polygon
+        id="raven_eye_pupil"
+        points="438,375 448,385 438,395 428,385"
+        fill="#ffffff"
+        opacity="0.95"
+        filter="url(#odin-scar-bloom)"
+      />
+    </g>
+
+    <!-- 6. Speech Acoustic Wave Shards (Radiate from open beak on speech) -->
+    <g id="raven_speech_shards">
+      <path class="odin-speech-shard" d="M 277,413 L 221,431 L 204,453 Z" />
+      <path class="odin-speech-shard" d="M 216,396 L 224,407 L 242,405 Z" style="animation-delay: 0.12s;" />
+      <path class="odin-speech-shard" d="M 247,380 L 235,392 L 253,388 Z" style="animation-delay: 0.24s;" />
+    </g>
+  </g>
+</svg>

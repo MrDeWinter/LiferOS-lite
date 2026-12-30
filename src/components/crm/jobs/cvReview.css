@@ -1,0 +1,235 @@
+/* The Career coach's changes to a CV, one by one (CvReviewDialog.tsx). */
+
+.cv-review {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.cv-review__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cv-review__scores {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.cv-review__level {
+  padding: 0.1rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--overlay-rgb), 0.07);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.cv-review__all {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.cv-review__all button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.cv-review__name.crm-input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  max-width: 22rem;
+  margin-right: auto;
+}
+
+.cv-review__replace {
+  margin-right: auto;
+}
+
+.cv-changes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cv-change {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.cv-change[data-status='kept'] {
+  border-color: color-mix(in srgb, var(--accent-emerald) 45%, transparent);
+  background: color-mix(in srgb, var(--accent-emerald) 6%, transparent);
+}
+
+.cv-change[data-status='refused'] {
+  opacity: 0.55;
+}
+
+.cv-change__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cv-change__place {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.cv-change__choice {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.cv-change__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.cv-change__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.cv-change__btn[aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--accent-emerald) 55%, transparent);
+  background: color-mix(in srgb, var(--accent-emerald) 14%, transparent);
+  color: var(--text-main);
+}
+
+.cv-change__btn[data-refuse][aria-pressed='true'] {
+  border-color: color-mix(in srgb, var(--accent-rose) 45%, transparent);
+  background: color-mix(in srgb, var(--accent-rose) 10%, transparent);
+}
+
+.cv-change__before {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.cv-change__before[data-dropped] {
+  text-decoration: line-through;
+}
+
+.cv-change__before--none {
+  font-style: italic;
+}
+
+.cv-change__after.crm-input {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.cv-change__after-text {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-main);
+}
+
+.cv-change__needs {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.4rem 0.55rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--accent-amber) 12%, transparent);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-main);
+}
+
+.cv-change__needs svg {
+  flex: none;
+  margin-top: 0.15rem;
+}
+
+.cv-change__why {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.cv-consider {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.cv-consider ul {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* Where reviews wait: on an application, on a CV's row. */
+.job-review-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.job-levels {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.job-levels label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  font-size: 0.8125rem;
+  color: var(--text-main);
+}
+
+.job-levels label span {
+  display: flex;
+  flex-direction: column;
+}
+
+.job-levels small {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}

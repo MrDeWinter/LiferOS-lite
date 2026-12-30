@@ -1,0 +1,573 @@
+/* ---- Messages on records (Messages tab, the timeline, the Messages page) ---------- */
+
+.crm-messages-tab {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.crm-messages__log {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.crm-chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0 0 0.75rem;
+  list-style: none;
+}
+
+.crm-chat__day {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.crm-chat__date {
+  align-self: center;
+  margin-bottom: 0.2rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: rgba(var(--overlay-rgb), 0.05);
+}
+
+/* One message: theirs on the left, yours on the right. */
+.crm-msg {
+  display: flex;
+}
+
+.crm-msg[data-dir='out'] {
+  justify-content: flex-end;
+}
+
+.crm-msg__bubble {
+  max-width: min(78%, 520px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.45rem 0.7rem 0.35rem;
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+}
+
+.crm-msg[data-dir='in'] .crm-msg__bubble {
+  border-bottom-left-radius: 5px;
+}
+
+.crm-msg[data-dir='out'] .crm-msg__bubble {
+  border-bottom-right-radius: 5px;
+  border-color: color-mix(in srgb, var(--accent-primary) 22%, transparent);
+  background: color-mix(in srgb, var(--accent-primary) 13%, var(--bg-card));
+}
+
+.crm-msg__who {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.crm-msg__media {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+/* A GIF in a message. */
+.crm-msg__gif {
+  display: block;
+  width: min(220px, 100%);
+  height: auto;
+  margin: 0.1rem 0;
+  border-radius: 10px;
+}
+
+.crm-msg__text {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-main);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.crm-msg__meta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.crm-msg__remove {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.crm-msg__bubble:hover .crm-msg__remove,
+.crm-msg__remove:focus-visible {
+  opacity: 1;
+}
+
+.crm-msg__remove:hover {
+  background: rgba(var(--overlay-rgb), 0.08);
+  color: var(--text-main);
+}
+
+/* A text written here that the phone hasn't sent (or couldn't). */
+.crm-msg[data-pending] .crm-msg__bubble {
+  opacity: 0.7;
+}
+
+.crm-msg[data-pending='problem'] .crm-msg__bubble {
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--accent-rose) 40%, transparent);
+}
+
+.crm-msg[data-pending='problem'] .crm-msg__meta {
+  color: var(--accent-rose);
+}
+
+/* Why a text didn't go, and Try again / Remove. */
+.crm-msg__why {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--accent-rose);
+}
+
+.crm-msg__actions {
+  display: inline-flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+}
+
+/* A call in the conversation: a line in the middle, its notes below. */
+.crm-call {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: min(88%, 560px);
+  margin: 0.15rem 0;
+}
+
+.crm-call__line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background: rgba(var(--overlay-rgb), 0.05);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.crm-call[data-dir='missed'] .crm-call__line {
+  color: var(--accent-rose);
+}
+
+.crm-call__line time {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.crm-call__line:hover .crm-msg__remove,
+.crm-call__line .crm-msg__remove:focus-visible {
+  opacity: 1;
+}
+
+.crm-call__notes {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-main);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.crm-call__note-link {
+  font-size: 0.75rem;
+}
+
+.crm-call__edit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: min(100%, 480px);
+}
+
+.crm-call__edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+/* The timeline's call entries keep the notes left-aligned under the line. */
+.crm-timeline__call {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  margin-top: 0.35rem;
+}
+
+.crm-chat-composer__options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Why there's no box to write in. */
+.crm-chat__cannot {
+  margin: 0;
+  padding: 0.75rem 0 1rem;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.crm-chat-composer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0 -1.25rem;
+  padding: 0.75rem 1.25rem 1rem;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.crm-chat-composer__row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.crm-chat-composer__row .crm-textarea {
+  flex: 1;
+  min-height: 2.6rem;
+  resize: vertical;
+}
+
+.crm-chat-composer__to {
+  align-self: flex-start;
+  max-width: 100%;
+}
+
+/* Emoji and GIFs, to the left of the box. */
+.crm-chat-composer__extras {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  padding-bottom: 0.35rem;
+}
+
+.crm-chat-composer__gif-btn {
+  width: auto;
+  padding: 0 0.3rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* Files waiting in the box: small pictures for photos. */
+.crm-chat-composer__files {
+  max-height: 140px;
+  overflow-y: auto;
+}
+
+.crm-chat-composer__file img {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+/* Files dropped on the conversation. */
+.crm-messages-tab {
+  position: relative;
+}
+
+.crm-messages-tab__drop {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  border: 2px dashed color-mix(in srgb, var(--accent-primary) 55%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent-primary) 8%, var(--bg-surface));
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-main);
+  pointer-events: none;
+}
+
+/* A file in a message (MessageFile.tsx). */
+.crm-msg-file__picture {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(var(--overlay-rgb), 0.06);
+  cursor: zoom-in;
+}
+
+.crm-msg-file__picture img {
+  display: block;
+  width: min(260px, 100%);
+  max-height: 320px;
+  min-height: 60px;
+  object-fit: cover;
+}
+
+.crm-msg-file__picture[data-kind='sticker'] {
+  background: none;
+}
+
+.crm-msg-file__picture[data-kind='sticker'] img {
+  width: 128px;
+  min-height: 0;
+  object-fit: contain;
+}
+
+.crm-msg-file__gif {
+  display: block;
+  width: min(240px, 100%);
+  border-radius: 10px;
+}
+
+.crm-msg-file__sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--text-secondary);
+}
+
+.crm-msg-file__sound audio {
+  width: min(260px, 60vw);
+  height: 36px;
+}
+
+.crm-msg-file__chip {
+  max-width: 100%;
+  background: rgba(var(--overlay-rgb), 0.05);
+}
+
+.crm-msg-file__label {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.crm-msg-file__facts {
+  color: var(--text-muted);
+}
+
+.crm-msg-file__again {
+  opacity: 1;
+}
+
+/* The GIF that goes with the message. */
+.crm-chat-composer__gif {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  align-self: flex-start;
+  padding: 0.3rem 0.3rem 0.3rem 0.3rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.crm-chat-composer__gif img {
+  height: 56px;
+  max-width: 120px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.crm-chat-composer__problem {
+  font-size: 0.75rem;
+  color: var(--accent-rose);
+}
+
+/* The timeline: messages in a row on one day are one conversation card. */
+.crm-timeline__chat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+}
+
+.crm-timeline__chat .crm-msg__bubble {
+  max-width: 88%;
+  background: var(--bg-surface);
+}
+
+.crm-timeline__chat .crm-msg[data-dir='out'] .crm-msg__bubble {
+  background: color-mix(in srgb, var(--accent-primary) 13%, var(--bg-surface));
+}
+
+.crm-timeline__chat-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* The Messages page: every conversation, newest first. */
+.crm-convos {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crm-convo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.65rem 0.5rem;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.crm-convo {
+  cursor: pointer;
+}
+
+button.crm-convo:hover {
+  background: rgba(var(--overlay-rgb), 0.04);
+}
+
+button.crm-convo:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -2px;
+}
+
+.crm-convo__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.crm-convo__name {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.crm-convo__last {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-width: 0;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.crm-convo__last > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.crm-convo__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+  flex-shrink: 0;
+  font-size: 0.6875rem;
+  color: var(--text-muted);
+}
+
+.crm-convos__head {
+  margin: 1.1rem 0 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.crm-convos__head:first-child {
+  margin-top: 0.25rem;
+}
+
+.crm-convos__note {
+  margin: 0 0 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.crm-stranger__actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.35rem;
+}
+
+.crm-wa-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.crm-wa-status[data-ok] {
+  color: var(--accent-emerald);
+}

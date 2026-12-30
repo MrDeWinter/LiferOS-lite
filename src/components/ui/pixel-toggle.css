@@ -1,0 +1,122 @@
+/* Pixel Toggle — adapted from santhosh_2608's "foolish-elephant-3" on
+   Uiverse.io (MIT), reskinned to the Citadel obsidian/indigo palette. */
+
+.pixel-toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.pixel-toggle-label[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.pixel-toggle-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.pixel-toggle-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 52px;
+  height: 26px;
+  border-radius: 4px;
+  background: var(--bg-input);
+  border: 2px solid var(--border-medium);
+  image-rendering: pixelated;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.pixel-toggle-input:checked + .pixel-toggle-track {
+  background: rgba(94, 106, 210, 0.25);
+  border-color: var(--accent-primary);
+}
+
+.pixel-toggle-input:focus-visible + .pixel-toggle-track {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.pixel-toggle-glyph {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.625rem;
+  font-weight: 700;
+  transition: opacity 0.15s ease;
+}
+
+.pixel-toggle-glyph--off {
+  left: 6px;
+  color: var(--text-faint);
+  opacity: 1;
+}
+
+.pixel-toggle-glyph--on {
+  right: 6px;
+  color: var(--accent-primary-text);
+  opacity: 0;
+}
+
+.pixel-toggle-input:checked + .pixel-toggle-track .pixel-toggle-glyph--off {
+  opacity: 0;
+}
+
+.pixel-toggle-input:checked + .pixel-toggle-track .pixel-toggle-glyph--on {
+  opacity: 1;
+}
+
+.pixel-toggle-thumb {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  margin-left: 2px;
+  border-radius: 3px;
+  background: var(--text-muted);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s ease;
+  transform: translateX(0);
+}
+
+.pixel-toggle-input:checked + .pixel-toggle-track .pixel-toggle-thumb {
+  background: var(--accent-primary);
+  transform: translateX(26px);
+}
+
+.pixel-toggle-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #0a0b0e;
+  transition: opacity 0.15s ease;
+}
+
+.pixel-toggle-face--sad {
+  opacity: 1;
+}
+
+.pixel-toggle-face--happy {
+  opacity: 0;
+}
+
+.pixel-toggle-input:checked + .pixel-toggle-track .pixel-toggle-face--sad {
+  opacity: 0;
+}
+
+.pixel-toggle-input:checked + .pixel-toggle-track .pixel-toggle-face--happy {
+  opacity: 1;
+}
+
+.pixel-toggle-text {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
