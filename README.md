@@ -1,4 +1,4 @@
-# LiferOS
+# LiferOS lite
 
 A private operating system for your life: work, learning, health and what's going on in the world, in one place, on your own computer.
 
